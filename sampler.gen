@@ -1,4 +1,7 @@
 *u+,q-
+;
+; English comments are translated by KUMO
+;
 	db	0feh
 	dw	start+04000h
 	dw	einde+04000h
@@ -12,27 +15,27 @@ grpprog	equ	1=1
 
 	include mybios
 
-xpos	equ 08000h	;->in song maar 200 lang!
+xpos	equ 08000h	;->in song only 200 long!
 xleng	equ xpos+200	;->last position
 xuser1	equ xleng+1	;->usercode #1
-xmmvoc	equ xuser1+2	;->module instrumenten
-xmmsti	equ xmmvoc+16*9	;->instrumenten module
-xpasti	equ xmmsti+16	;->instrumenten/volumes pac
-xstpr	equ xpasti+32	;->stereo-instellingen
-xtempo	equ xstpr+10	;->begintempo
+xmmvoc	equ xuser1+2	;->Music Module instrument
+xmmsti	equ xmmvoc+16*9	;->instrument of Music Module
+xpasti	equ xmmsti+16	;->instrument/volumes of FMPAC
+xstpr	equ xpasti+32	;->stereo settings
+xtempo	equ xstpr+10	;->begin tempo
 xsust	equ xtempo+1	;->modulation depth
-xnaam	equ xsust+1	;->songnaam
-xchip	equ xnaam+40	;->voorkeurchip
-xbegvm	equ xchip+1	;->begininstrumenten module
-xbegvp	equ xbegvm+9	;->begininstrumenten pac
-xorgp1	equ xbegvp+9	;->data van softwarevoices pac
-xorgnr	equ xorgp1+6*8	;->nummers van software voices
-xsmpkt	equ xorgnr+6	;->samplekitnaam
-xdrblk	equ xsmpkt+8	;->drumblokken pac
-xdrvol	equ xdrblk+15	;->volumes drum pac
-xdrfrq	equ xdrvol+3	;->frequenties drum pac
-xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 op met andere codering)
-xrever	equ xuser2+2	;->reverb instellingen
+xnaam	equ xsust+1	;->song name
+xchip	equ xnaam+40	;->preferred chip
+xbegvm	equ xchip+1	;->begin instrument of Music Module
+xbegvp	equ xbegvm+9	;->begin instrument of FMPAC
+xorgp1	equ xbegvp+9	;->data of software voices FMPAC
+xorgnr	equ xorgp1+6*8	;->numbers of software voices
+xsmpkt	equ xorgnr+6	;->samplekit name
+xdrblk	equ xsmpkt+8	;->drum block of FMPAC
+xdrvol	equ xdrblk+15	;->volumes of drum of FMPAC
+xdrfrq	equ xdrvol+3	;->frequencies of drum of FMPAC
+xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 on with different coding)
+xrever	equ xuser2+2	;->reverb settings
 xloop	equ xrever+9	;->loop position
 
 xbegmd	equ 08240h
@@ -45,7 +48,7 @@ smknam	equ smpadr+56
 vcenr	equ smknam+8
 fkndat	equ vcenr+1
 keybdt	equ fkndat+1
-midint	equ keybdt+1	;0=musmod   1=turbo-r   2=vak
+midint	equ keybdt+1	;0=Music Module   1=turbo R   2=vak(FAC MIDl interface?)
 
 
 sngpag	equ	1
@@ -312,7 +315,7 @@ prstp8:	add	hl,de
 
 ;---- fm-drumset menu ----
 
-drmset:	call	trbout	;zet evt. turbo-r outs
+drmset:	call	trbout	;set evt. turbo-r outs
 	ld	a,25
 	ld	(0f3dch),a
 	call	savscr
@@ -698,7 +701,7 @@ drfrio:	ld	hl,drodat-1
 	inc	a
 	jr	drfrio2
 movfr1:	ld	b,3
-	ld	ix,drfdat	;verplaats freq naar buffer
+	ld	ix,drfdat	;move frequency to buffer
 	ld	iy,drodat
 movfr2:	ld	e,(hl)
 	inc	hl
@@ -720,7 +723,7 @@ movfr2:	ld	e,(hl)
 	ret
 
 movfr3:	ld	b,3
-	ld	ix,drfdat	;haal freq uit buffer
+	ld	ix,drfdat	;get frequency from buffer
 	ld	iy,drodat
 movfr4:	ld	e,(ix+0)
 	ld	d,(ix+1)
@@ -751,7 +754,7 @@ movfr7:	ld	a,(de)
 	djnz	movfr7
 
 	ld	b,3
-	ld	ix,drfdat	;haal freq uit buffer
+	ld	ix,drfdat	;get freq from buffer
 	ld	iy,drodat
 movfr6:	ld	e,(ix+0)
 	ld	d,(ix+1)
@@ -917,7 +920,7 @@ blksel:	ld	a,(drbxco)
 
 littab:	db	16,8,4,2,1
 
-blksl2:	sub	5	;psg-selectie
+blksl2:	sub	5	;psg-selection
 	ld	d,a
 	ld	a,e
 	and	011100000b
@@ -925,7 +928,7 @@ blksl2:	sub	5	;psg-selectie
 	rlca
 	rlca
 	cp	d
-	jr	z,blksl3	;zelfde waarde, dan uit
+	jr	z,blksl3	;same value, then off
 	ld	a,e
 	and	011111b
 	rrc	d
@@ -1054,19 +1057,19 @@ smpler:	call	z80
 
 
 	call	setin3
-	call	prtsbl	;zet sample adressen neer
-	call	prtcon	;zet sample control neer
-	call	prtatt	;zet attack rate neer
-	call	prtsmb	;zet sample block neer
-	call	prtfrq	;zet sample frequentie neer
+	call	prtsbl	;print sample adresses
+	call	prtcon	;print sample control
+	call	prtatt	;print attack rate
+	call	prtsmb	;print sample block
+	call	prtfrq	;print sample frequency
 	call	resmat
 	call	prtkey
-	call	setblk	;zet menubalk neer
+	call	setblk	;set menubalk
 mainl:	ld	ix,mainld
 	call	keyhan
 	jr	mainl
 
-endsam:	pop	af	;ret adres weg
+endsam:	pop	af	;ret address away
 	call	setblk
 	call	wiscol
 	call	getint
@@ -1108,7 +1111,7 @@ reset_smpadr:	ld	hl,resadrtxt
 
 
 
-;*** hoofdmenu keuzes ***
+;*** main menu choices ***
 
 selmen:	ld	a,(menuch)
 	ld	ix,selmnd
@@ -1141,7 +1144,7 @@ adjinp:	call	adjin3
 
 
 adjin3:	call	setfrq
-	call	getint	;herstel interrupt
+	call	getint	;restore interrupt
 	call	setin2
 	ld	a,3
 	ld	(adjcnt),a
@@ -1150,15 +1153,15 @@ adjin3:	call	setfrq
 adjinw:	call	chkspace
 	ld	a,26
 	out	(0c0h),a
-adjinl:	in	a,(0c1h)	;lees sample signaal
+adjinl:	in	a,(0c1h)	;read sample signaal
 	sbc	a,080h
-	out	(00ah),a	;stuur naar d/a converter
+	out	(00ah),a	;send to d/a converter
 	ld	a,057h
 	out	(0aah),a
 	in	a,(0a9h)
 	bit	2,a
 	jr	z,adjin5
-	ld	a,058h	;wacht op spatie
+	ld	a,058h	;wait for space
 	out	(0aah),a
 	in	a,(0a9h)
 	bit	0,a
@@ -1192,7 +1195,7 @@ setfrq:	ld	a,(sfreq)
 	inc	hl
 	inc	c
 	ld	a,(hl)
-	jp	mmout	;stel frequentie in
+	jp	mmout	;set frequency
 
 reset:	ld	c,8
 	xor	a
@@ -1229,7 +1232,7 @@ eqlint:	di
 
 	ld	a,26
 	out	(0c0h),a
-	in	a,(0c1h)	;lees sample signaal
+	in	a,(0c1h)	;read sample signal
 	bit	7,a
 	jr	z,eql3
 	cpl
@@ -1268,7 +1271,7 @@ eqlx:	rrca
 	ld	hl,eqlblk
 	add	hl,de
 	ld	b,4
-	otir		;zet equalizer neer
+	otir		;put down equalizer
 	ret
 
 ;**** start sampling ****
@@ -1279,7 +1282,7 @@ strsam:
 	or	a
 	jp	nz,stsmmn
 
-	call	getint	;herstel interrupt
+	call	getint	;restore interrupt
 	call	setin2
 	ld	a,3
 	ld	(adjcnt),a
@@ -1298,16 +1301,16 @@ strsam:
 
 	ld	a,26
 	out	(0c0h),a
-strsal:	in	a,(0c1h)	;lees sample signaal
+strsal:	in	a,(0c1h)	;read sample signaal
 	ld	b,a
 	sbc	a,080h
-	out	(00ah),a	;stuur naar d/a converter
+	out	(00ah),a	;send to d/a converter
 	ld	a,b
 	bit	7,a
 	jr	z,strsax
 	cpl
 strsax:	ld	b,a
-	ld	a,(trhdt2)	;treshold waarde
+	ld	a,(trhdt2)	;threshold value
 	cp	b
 	jp	c,stsmau
 
@@ -1343,7 +1346,7 @@ strsl2:	ld	a,(hl)
 	call	mmout
 	inc	hl
 	inc	c
-	djnz	strsl2	;stel adressen in
+	djnz	strsl2	;set addresses
 
 	call	setfrq
 
@@ -1356,13 +1359,13 @@ strsl2:	ld	a,(hl)
 	call	mmout
 	xor	a
 	ld	c,25
-	call	mmout	;weergave uit
+	call	mmout	;playback
 
 	ld	hl,busatx
 	call	print
 	ld	c,7
 	ld	a,0e0h
-	call	mmout	;start opname
+	call	mmout	;start recording
 
 strsac:	di
 	ld	a,4
@@ -1371,7 +1374,7 @@ strsac:	di
 	out	(0c1h),a
 strsc2:	in	a,(0c0h)
 	bit	7,a
-	jr	z,strsc2	;opname klaar?
+	jr	z,strsc2	;recording ready?
 	ld	a,078h
 	ld	c,4
 	call	mmout
@@ -1401,13 +1404,13 @@ strsc4:	jr	strsc3
 
 stsmmn:	call	adjin3
 	ret	c
-	call	getint	;herstel interrupt
+	call	getint	;restore interrupt
 	call	setin2
 	jp	stsmau
 
 
 
-chkspace:	ld	a,058h	;wacht tot spatie los
+chkspace:	ld	a,058h	;wait for space to release
 	out	(0aah),a
 	in	a,(0a9h)
 	bit	0,a
@@ -1415,19 +1418,19 @@ chkspace:	ld	a,058h	;wacht tot spatie los
 	ei
 	ld	a,8
 	out	(0c0h),a
-	out	(0c1h),a	;start a/d conversie
+	out	(0c1h),a	;start a/d conversion
 
 	ld	a,24
 	out	(0c0h),a
 	ld	a,0ffh
 	out	(0c1h),a
 	ld	a,25
-	out	(0c0h),a	;zet uitgangssignaal uit
+	out	(0c0h),a	;turn output signal off
 	ld	a,001h
 	out	(0c1h),a
 	ret
 
-;*** voer current sample block in ***
+;*** enter current sample block ***
 
 entblk:	call	getint
 	ld	h,62	;current sample block
@@ -1443,7 +1446,7 @@ entbl2:	call	setint
 	jp	prtsmb
 
 
-;*** voer sample frequentie in ***
+;*** enter sample frequency ***
 
 entfrq:	call	getint
 	ld	h,60	;sample frequency
@@ -1471,7 +1474,7 @@ swkey2:	ld	(keybdt),a
 	call	setin3
 	ret
 
-smsel:	call	inpsad	;voer sample adressen in
+smsel:	call	inpsad	;enter sample adressen
 	ld	a,25
 	ld	(0f3dch),a
 	jp	prtsbl
@@ -1519,9 +1522,9 @@ smblus:	ld	ix,smbd
 	call	keyhan
 	jr	smblus
 
-endsmb:	pop	af	;ret adres weg
+endsmb:	pop	af	;ret address away
 	call	wiscol
-	jp	setblk	;naar hoofdmenu
+	jp	setblk	;to main menu
 
 smbdow:	ld	a,(smbyco)
 	cp	14
@@ -1566,7 +1569,7 @@ getkey:	push	hl
 	jp	09fh
 
 
-;*** zet menubalk neer ***
+;*** drop menu bar ***
 
 setblk:	call	wiscol
 	ld	a,(menuch)
@@ -1589,7 +1592,7 @@ setblk:	call	wiscol
 	out	(0c1h),a
 	ret
 
-;*** zet sample block-balk neer ***
+;*** drop sample block bar ***
 
 smbblk:	call	wiscol
 	ld	hl,0800h+4*10-1
@@ -1609,7 +1612,7 @@ smbbll:	add	hl,de
 	ret
 
 
-;****	voer hex adressen in   ****
+;****	enter hex adressen   ****
 
 inpsad:
 	call	getint
@@ -1627,7 +1630,7 @@ inpsad:
 	ld	h,a
 	ld	(0f3dch),hl
 
-	ld	a," "             ;wis bestaande adres
+	ld	a," "             ;delete existing address
 	ld	b,4
 inpsal:	call	0a2h
 	djnz	inpsal
@@ -1637,17 +1640,17 @@ inpsa2:	call	0a2h
 	djnz	inpsa2
 
 	ld	hl,hexbuf
-	ld	b,4	;lees 4 'cijfers' in
+	ld	b,4	;enter 4 'numbers'
 inphxl:	push	bc
 	call	inphex
 	cp	esc
-	jp	z,inpsae	;escape ingedrukt
+	jp	z,inpsae	;escape
 	ld	(hl),a
 	inc	hl
 	pop	bc
 	djnz	inphxl
 
-	ld	de,hexbuf	;zet om in 16-bits getal
+	ld	de,hexbuf	;converts to 16-bit number
 	call	inpsa3
 	push	af
 	call	inpsa3
@@ -1656,13 +1659,13 @@ inphxl:	push	bc
 	pop	af
 	ld	d,a
 
-	ld	hl,02000h	;niet te groot?
+	ld	hl,02000h	;not too big?
 	ex	de,hl
 	rst	020h
 	jp	nc,inpsad
 	push	hl
 
-	ld	iy,smpadr-6	;bepaal sample block adres
+	ld	iy,smpadr-6	;determine sample block address
 	ld	a,(smbxco)
 	add	a,a
 	ld	e,a
@@ -1679,19 +1682,19 @@ inpsa4:	add	iy,de
 	cp	1
 	jp	z,chkend
 
-	ld	e,(iy-2)	;kijk of einde niet lager dan start
+	ld	e,(iy-2)	;make sure end is not lower than start
 	ld	d,(iy-1)
 	inc	de
 	rst	020h
 	jr	nc,putadr
-	ld	hl,endtxt	;foutmelding
+	ld	hl,endtxt	;error message
 inperr:	call	print
 	call	getkey
 	call	clrlin
 	jp	inpsad
 
 
-chkend:	ld	e,(iy+2)	 ;kijk of begin niet hoger dan einde
+chkend:	ld	e,(iy+2)	 ;don't look or start higher than end
 	ld	d,(iy+3)
 	rst	020h
 	jr	c,putadr
@@ -1742,7 +1745,7 @@ inphx2:	res	5,a
 
 
 
-;*** naar diskmenu ***
+;*** to diskmenu ***
 
 godisk:	call	getint
 	call	savsc2
@@ -1753,7 +1756,7 @@ godisk:	call	getint
 	jp	prtsbl
 
 
-;**** voer nummer van 2 cijfers in ***
+;**** enter 2 digit number ***
 
 inpnum:	ld	(0f3dch),hl
 	ld	a," "
@@ -2046,7 +2049,7 @@ set7:	res	7,(hl)
 
 
 
-;*** speel sample af ***
+;*** play sample ***
 
 mmdrum:	ld	a,(keybdt)
 	or	a
@@ -2071,7 +2074,7 @@ mmdrm2:	ld	a,(notbf2)
 	ld	a,1
 	ld	c,7
 	call	mmout
-	ld	a,0a0h		  ;start weergave
+	ld	a,0a0h		  ;start playback
 	call	mmout
 mmdrm3:	di
 	ld	a,0c3h
@@ -2080,7 +2083,7 @@ mmdrm3:	di
 	ret
 
 
-mdrfrq:	ld	hl,mmpdt1	      ;bepaal samplefreq.
+mdrfrq:	ld	hl,mmpdt1	      ;determine sample frequency
 	dec	a
 	add	a,a
 	ld	c,a
@@ -2120,7 +2123,7 @@ mdrblk:	dec	a
 
 
 
-;*** wis kleuren ***
+;*** clear colors ***
 
 wiscol:	ld	de,24*10
 	ld	hl,0800h
@@ -2336,10 +2339,10 @@ keyhnl:	ld	a,(ix+0)
 keyhne:	jp	(hl)
 
 
-;*** decrunch en print in beeld ***
+;*** decrunch and print in picture ***
 
 decrc:
-drclus:	ld	a,(hl)	;lees data op hl
+drclus:	ld	a,(hl)	;read data on hl
 	cp	0ffh
 	call	z,linfed
 	cp	0fdh
@@ -2353,7 +2356,7 @@ drclus:	ld	a,(hl)	;lees data op hl
 	jr	drclus
 
 drc2:	inc	hl
-	ld	a,(hl)	;aantal *
+	ld	a,(hl)	;number *
 	ld	b,a
 	inc	hl
 	ld	a,(hl)
@@ -2451,13 +2454,13 @@ mmout2:	push	af
 	ex	(sp),hl
 	ret
 
-;--- music module out turbo-r ---
+;--- Music Module out turbo-r ---
 
 mmrout:	ex	af,af'
-	call	trbwt	;wachttijd voor turbo-r
+	call	trbwt	;waiting time for turbo-r
 	ld	a,c
 	out	(0c0h),a
-	in	a,(0e6h)	;teller opslaan
+	in	a,(0e6h)	;save counter
 	ld	(rtel),a
 	ex	af,af'
 	out	(0c1h),a
@@ -2466,16 +2469,16 @@ mmrout:	ex	af,af'
 ;--- fm-pac out turbo-r ---
 
 parout:	ex	af,af'
-	call	trbwt	;wachttijd voor turbo-r
+	call	trbwt	;waiting time for turbo-r
 	ld	a,c
 	out	(7ch),a
-	in	a,(0e6h)	;teller opslaan
+	in	a,(0e6h)	;save counter
 	ld	(rtel),a
 	ex	af,af'
 	out	(7dh),a
 	ret
 trbwt:	push	bc
-	ld	a,(rtel)	;wachttijd voor turbo-r
+	ld	a,(rtel)	;waiting time for turbo-r
 	ld	b,a
 trbwl:	in	a,(0e6h)
 	sub	b
@@ -2554,7 +2557,7 @@ vulem2:	ld	(hl),a
 z80:	ld	a,(02dh)
 	cp	3
 	ret	c
-	ld	a,0h	;lampke niet uit!
+	ld	a,0h	;lampke not metter!
 	jp	0180h
 
 
@@ -2572,7 +2575,7 @@ r800l:	dec	bc
 	pop	bc
 	ret
 
-;*** bewaar scherm ***
+;*** save screen ***
 
 savsc3:	ld	de,09200h
 	jr	savscc
@@ -2591,7 +2594,7 @@ savscc:	di
 	ret
 
 
-;*** restore scherm ***
+;*** restore screen ***
 
 ressc3:	ld	hl,09200h
 	jr	resscc
@@ -2617,10 +2620,10 @@ ctrl:	ld	a,6
 	ret
 
 
-;hexadecimaal naar decimaal
+;hexadecimal to decimal
 
 hexdec:	push	bc
-	ld	b,3	;aantal cijfers
+	ld	b,3	;number of digits
 	ld	ix,dectab
 hexdc2:	push	bc
 	xor	a
@@ -2668,9 +2671,9 @@ mod_depth:	push	hl
 	ld	hl,(0f3dch)
 	push	hl
 
-	ld	hl,mod_depthtx		;zet tekst onderin
+	ld	hl,mod_depthtx		;put text at the bottom
 	call	print
-	LOCVDP 22,28		;oude sustain
+	LOCVDP 22,28		;old sustain
 	ld	a,(xsust)
 	and	011000000b
 	rlca
@@ -2708,7 +2711,7 @@ mod_dp2_edit:	call	clrlin
                 ret
 
 
-;--- usertest en stackpointertest ---
+;--- user test and stack pointer test ---
 
 	IF	PRIVE
 usertest:	push	hl
@@ -2763,7 +2766,7 @@ sptest:	ret
 
 
 
-; **** verander hertz mode ****
+; **** change hertz mode ****
 
 
 chghertz:	push	hl
@@ -2958,17 +2961,17 @@ mdint1:	in	a,(c)         ;8253 timer ?
 facmid:	ld	bc,00203h
 	in	a,(c)
 	bit	1,a              ;and  002h
-	jp	z,lees           ;interupt van fmi
+	jp	z,lees           ;interupt from fmi
 	jp	inter1
 
 inmmid:	ld	bc,00504h
 inmid2:	in	a,(c)
 	bit	7,a
-	jp	nz,lees	;interupt van musmod
+	jp	nz,lees	;interupt from musmod
 	jp	inter1
 
 lees:	ld	c,b
-	in	a,(c)	;lees midi code
+	in	a,(c)	;read midi code
 
 inbuf:	ld	(midcod),a
 	ld	d,0fah
@@ -2977,7 +2980,7 @@ inbuf:	ld	(midcod),a
 	ld	a,(bufbot)
 	inc	a
 	cp	e
-	jr	z,overst	;gelijk dan buffer overflow
+	jr	z,overst	;equal than buffer overflow
 	cp	0f5h
 	jp	nz,setbuf
 	xor	a
@@ -2996,7 +2999,7 @@ redmid:	ld	a,(bufbot)
 	ld	e,a
 	ld	a,(buftop)
 	cp	e
-	ret	z	;buffer is leeg
+	ret	z	;buffer is empty
 	inc	a
 	cp	0f5h
 	jp	nz,setbu2
@@ -3012,10 +3015,10 @@ setmid:	and	0f0h
 	jr	z,system
 	ld	a,(syscod)
 	or	a
-	jr	nz,redmid	;van system common alles overslaan
+	jr	nz,redmid	;from system common skip all
 	ld	a,(midco2)
 	cp	080h
-	jp	nc,stuurc	 ;stuurcode
+	jp	nc,stuurc	 ;control code
 	ld	a,(aantal)
 	or	a
 	jp	nz,decant
@@ -3074,18 +3077,18 @@ settoe:	ld	a,(midco2)
 setvol:	ld	a,(midco2)
 	ld	(vol),a
 
-setmat:	ld	de,(vol)	;'e' = volume  'd' = toets nummer
+setmat:	ld	de,(vol)	;'e' = volume  'd' = key nummer
 	ld	hl,(lowtts)
 	inc	h
 	ld	a,d
 	cp	l
-	jp	c,redmid	;toetsnummer te laag
+	jp	c,redmid	;key number too low
 	cp	h
-	jp	nc,redmid	;toets nummer te hoog
+	jp	nc,redmid	;key number too high
 	sub	l
-	ld	hl,notbuf	;rij nummer
+	ld	hl,notbuf	;row nummer
 chkrij:	cp	8
-	jr	c,jstrij	;juiste matrixrij gevonden
+	jr	c,jstrij	;correct matrix row found
 	sub	8
 	inc	hl
 	jp	chkrij
@@ -3257,7 +3260,7 @@ midiof:	ld	hl,20*80+55
 	call	decrc
 	ld	a,(mdon)
 	or	a
-	ret	nz	;midi poort was niet gezet
+	ret	nz	;midi port was not set
 	ld	a,(midint)
 	or	a
 	jr	z,mmdoff
@@ -3420,12 +3423,12 @@ lowtts:	db   36
 hitts:	db   96
 vol:	db   0
 toets:	db   0
-midcod:	db   0	;ingelezen midi code
-midco2:	db   0	;midi code die verwerkt wordt
+midcod:	db   0	;read midi code
+midco2:	db   0	;midi code being processed
 overfl:	db   0	;overflow error
 aantal:	db   0
 midco3:	db   0
-syscod:	db   0	;system command code is bezig
+syscod:	db   0	;system command code is in progress
 buftop:	db   000h
 bufbot:	db   000h
 mdon:	db   1
@@ -3455,15 +3458,15 @@ revyco:	db	0
 
 dectab:	ds	3,0
 
-;hoofdmenu
+;main menu
 
 mainld:
 	db	" "
-	dw	selmen	;menukeuze
+	dw	selmen	;menu choice
 	db	31
-	dw	curdow	;omhoog
+	dw	curdow	;up
 	db	30
-	dw	curup	;omlaag
+	dw	curup	;down
 	db	esc
 	dw	endsam	;back
 	db	f2
@@ -3473,9 +3476,9 @@ mainld:
 	db	f4
 	dw	setsmb	;sample block addresses
 	db	f5
-	dw	godisk	;naar diskmenu voor samples
+	dw	godisk	;to diskmenu for samples
 	db	"M"
-	dw	nxtint	;volgende midi interface
+	dw	nxtint	;next midi interface
 	db	"m"
 	dw	nxtint	;  ''          ''
 	db	0
@@ -3486,15 +3489,15 @@ mainld:
 smbd:	db	F2
 	dw	reset_smpadr	;reset sample_addresses
 	db	28
-	dw	smbri	;rechts
+	dw	smbri	;right
 	db	29
-	dw	smblef	;links
+	dw	smblef	;left
 	db	31
-	dw	smbdow	;omhoog
+	dw	smbdow	;down
 	db	30
-	dw	smbup	;omlaag
+	dw	smbup	;up
 	db	" "
-	dw	smsel	;voer adressen in
+	dw	smsel	;enter adressen
 	db	esc
 	dw	endsmb	;back
 	db	0
@@ -3502,7 +3505,7 @@ smbd:	db	F2
 
 
 
-;frequenties voor samples
+;frequency for samples
 
 mmpdt1:	db	005h,022h,005h,06ah,005h,0bah,006h,012h,006h,073h,006h,0d3h,007h,03bh,007h,0abh
 	db	008h,01bh,008h,09ch,009h,024h,009h,0ach,00ah,03dh,00ah,0d5h,00bh,07dh,00ch,02dh
@@ -3879,4 +3882,4 @@ smpadd:	dw	00000h,003ffh	;1
 einde:	end
 
 
-          
+          

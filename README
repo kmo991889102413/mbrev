@@ -1,0 +1,44 @@
+This is “Moonblaster Revival” project.
+
+About Moonblaster:
+Moonblaster is a famous "tracker" style music composer, originally develop by Moonsoft in 1993. It supports both of MSX-Audio/Philips Music Module(Y8950=OPL+ADPCM) and Panasonic FMPAC/MSX-Music(OPLL) as stereo sound. MIDI-in is supported with Music Module, MSX-MIDI(MSX turbo R) and FAC MIDI interface for only sampling play test purpose.
+Source codes are declared by original programmer Remco Schrijvers and published at MSX Resource Center(MRC) in 2012.
+
+About this repository:
+
+Published source codes in this repository is edited from original to realize these goals below.
+
+Goals:
+
+*Rebuildable Moonblaster program source by adding files which lacked in the package provided in MRC
+*Translated comments in English
+*Change default assembler from GEN80 to PASMO
+*Change key assigns like MS Windows and easy to start with
+*MSX-DOS(2)/NEXTOR bootable
+
+License:
+
+These sentences are from original readme.txt by original author(Remco).
+I(KUMO) apply same rules as original.
+
+----sitation start----
+rules apply to the use of this package:
+
+1) First of all, the standard disclaimer. I don't take any responsibility for
+any damage or misfortune you may have as the result of the use of this package.
+
+2) It is allowed to use the MoonBlaster sources for a new music program that
+is spread as public domain. You are allowed to create a new music
+program or extend MoonBlaster with these sources.
+
+3) I will NOT answer any questions related to the contents of this package. So
+NEVER bother me with programming questions why I put such-and-such a routine
+in the program or other annoying quesions. This package contains everything you
+need so if you don't understand it: Study hard and become a better programmer...----sitation end----
+
+Contact:
+
+S. KUMO.
+twitter:@kumokosi
+github:kumokosi
+

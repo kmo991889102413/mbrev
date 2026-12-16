@@ -1,4 +1,7 @@
 *u+,q-
+;
+; English comments are translated by KUMO
+;
 	db	0feh
 	dw	08000h
 	dw	einde+04000h
@@ -6,37 +9,37 @@
 	org	04000h
 
 
-;Dos programma?
+;Dos program?
 
 dosprog	equ	1 = 0	;false
 
-;Grafisch programma?
+;Grafic program?
 
 grpprog	equ	1 = 1	;true
 
 	include mybios.gen
 
-xpos	equ 08000h	;->in song maar 200 lang!
+xpos	equ 08000h	;->in song only 200 long!
 xleng	equ xpos+200	;->last position
 xuser1	equ xleng+1	;->usercode #1
-xmmvoc	equ xuser1+2	;->module instrumenten
-xmmsti	equ xmmvoc+16*9	;->instrumenten module
-xpasti	equ xmmsti+16	;->instrumenten/volumes pac
-xstpr	equ xpasti+32	;->stereo-instellingen
-xtempo	equ xstpr+10	;->begintempo
+xmmvoc	equ xuser1+2	;->Music Module instrument
+xmmsti	equ xmmvoc+16*9	;->instrument of Music Module
+xpasti	equ xmmsti+16	;->instrument/volumes of FMPAC
+xstpr	equ xpasti+32	;->stereo settings
+xtempo	equ xstpr+10	;->begin tempo
 xsust	equ xtempo+1	;->modulation depth
-xnaam	equ xsust+1	;->songnaam
-xchip	equ xnaam+40	;->voorkeurchip
-xbegvm	equ xchip+1	;->begininstrumenten module
-xbegvp	equ xbegvm+9	;->begininstrumenten pac
-xorgp1	equ xbegvp+9	;->data van softwarevoices pac
-xorgnr	equ xorgp1+6*8	;->nummers van software voices
-xsmpkt	equ xorgnr+6	;->samplekitnaam
-xdrblk	equ xsmpkt+8	;->drumblokken pac
-xdrvol	equ xdrblk+15	;->volumes drum pac
-xdrfrq	equ xdrvol+3	;->frequenties drum pac
-xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 op met andere codering)
-xrever	equ xuser2+2	;->reverb instellingen
+xnaam	equ xsust+1	;->song name
+xchip	equ xnaam+40	;->preferred chip
+xbegvm	equ xchip+1	;->begin instrument of Music Module
+xbegvp	equ xbegvm+9	;->begin instrument of FMPAC
+xorgp1	equ xbegvp+9	;->data of software voices FMPAC
+xorgnr	equ xorgp1+6*8	;->numbers of software voices
+xsmpkt	equ xorgnr+6	;->samplekit name
+xdrblk	equ xsmpkt+8	;->drum block of FMPAC
+xdrvol	equ xdrblk+15	;->volumes of drum of FMPAC
+xdrfrq	equ xdrvol+3	;->frequencies of drum of FMPAC
+xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 on with different coding)
+xrever	equ xuser2+2	;->reverb settings
 xloop	equ xrever+9	;->loop position
 
 xbegmd	equ 08240h
@@ -50,7 +53,7 @@ smknam	equ smpadr+56
 vcenr	equ smknam+8
 fkndat	equ vcenr+1
 keybdt	equ fkndat+1
-midint	equ keybdt+1	;0=musmod   1=turbo-r   2=vak
+midint	equ keybdt+1	;0=Music Module   1=turbo R   2=vak(FAC MIDl interface?)
 usrdat	equ midint+1
 us2dat	equ usrdat+2
 naudat	equ us2dat+2
@@ -74,7 +77,7 @@ msx2sim	equ	1=0
 
 start:
 
-	call	init	;initialisatie
+	call	init	;initialization
 stmb:	call	setset
 
 main:	call	mainl
@@ -86,7 +89,7 @@ mainl:
 
 	IF	PRIVE
 
-	ld	b,44		;aantal keuzes
+	ld	b,44		;number of choices
 	ELSE
 	ld	b,42
 	ENDIF
@@ -113,7 +116,7 @@ main2:	call	main2l
 main2l:	call	getkey
 
 	IF	PRIVE
-	ld	b,40		;aantal keuzes
+	ld	b,40		;number of choices
 	ELSE
 	ld	b,38
 	ENDIF
@@ -129,9 +132,9 @@ main23:	cp	(ix+0)
 
 
 
-;--- initialisatie van programma ---
+;--- initialization of program ---
 
-init:	ld	hl,nontxt	;drumkitnaam NONE
+init:	ld	hl,nontxt	;drumkit name NONE
 	ld	de,smknam
 	ld	bc,8
 	ldir
@@ -139,28 +142,28 @@ init:	ld	hl,nontxt	;drumkitnaam NONE
 	and	01000000b
 	ld	(lasaa),a
 
-	ld	hl,edtvoc	;data voor note audition instrumenten
+	ld	hl,edtvoc	;data for note audition instruments
 	ld	de,notvcm
 	ld	bc,18
 	ldir
-	ld	hl,smpadd	;default sample adressen
+	ld	hl,smpadd	;default sample adresses
 	ld	de,smpadr
 	ld	bc,56
 	ldir
 	ld	hl,1
 	ld	(loaded-1),hl
-	call	setfkeys	;instellen functietoetsen
-	call	ramsv3	;schrijf instellingen naar ramdisk-2
-	call	resall	;maak muziekje leeg en zet positions
-	call	ramsv2	;schrijf naar ramdisk
-	call	pospat	;positie 0 en pattern 0
+	call	setfkeys	;set function keys
+	call	ramsv3	;write settings to ramdisk-2
+	call	resall	;empty music and set positions
+	call	ramsv2	;write to ramdisk
+	call	pospat	;position 0 in pattern 0
 
 	IF	PRIVE
 	ld	a,1
 	ld	(scandt),a
 	ENDIF
 
-	ld	a,(02dh)	;turbootje?
+	ld	a,(02dh)	;turbo?
 	cp	3
 	IF	MSX2SIM
 	ret
@@ -170,7 +173,7 @@ init:	ld	hl,nontxt	;drumkitnaam NONE
 
 	ld	hl,03d3dh
 	ld	(trbpsg),hl
-	ld	hl,parout	;turbo-r outs, anders te snel!
+	ld	hl,parout	;turbo-r outs, otherwise too fast!
 	ld	de,mmrout
 	ld	bc,parout
 	ld	ix,mmrout
@@ -182,7 +185,7 @@ init:	ld	hl,nontxt	;drumkitnaam NONE
 
 
 
-;--- zet instellingen
+;--- put settings
 
 setset:	call	setint
 	ld	a,0f0h
@@ -207,7 +210,7 @@ setset:	call	setint
 	jp	pospax
 
 
-;--- octaaf omhoog/omlaag voor pro-editten
+;--- octave up/down for pro editing
 
 eoctu:	ld	a,(octave)
 	inc	a
@@ -223,7 +226,7 @@ eoctd:	ld	a,(octave)
 	ld	(octave),a
 	jp	prtoct
 
-pronot:	ex	af,af'            ;invoeren protracker noot
+pronot:	ex	af,af'            ;enter protracker note
 	ld	a,(0f3ddh)
 	cp	41
 	jr	nc,proend
@@ -250,7 +253,7 @@ prono6:	sub	12
 	inc	b
 	ex	af,af'
 prono3:	add	a,12
-	djnz	prono3	;goede nootwaarde
+	djnz	prono3	;good note value
 	ld	(tnot),a
 	ex	af,af'
 	ld	a,16
@@ -334,12 +337,12 @@ lasin7:	cp	57
 
 
 ;--------------------------------------
-;-            Blokfuncties            -
+;-           Block functions          -
 ;--------------------------------------
 
 
 
-;**** blok benoemen ****
+;**** name block ****
 
 remblk:	ld	de,0
 	ld	(begblp),de
@@ -352,11 +355,11 @@ inblk:	ld	a,(pat)
 	ld	b,a
 	ld	a,(begblp)
 	cp	b
-	jp	nc,noinbl	;valt buiten pattern
+	jp	nc,noinbl	;falls outside of the pattern
 	ld	a,(endblp)
 	dec	b
 	cp	b
-	jp	c,noinbl	;valt buiten pattern
+	jp	c,noinbl	;falls outside of the pattern
 	ld	a,(0f3dch)
 	sub	5
 	ld	e,a	;y
@@ -365,10 +368,10 @@ inblk:	ld	a,(pat)
 
 	ld	a,(begblp)
 	cp	b
-	jr	z,inblk1	;binnen startpattern
+	jr	z,inblk1	;within startpattern
 	ld	a,(endblp)
 	cp	b
-	jr	z,inblk2	;binnen eindpattern
+	jr	z,inblk2	;within endpattern
 	jr	inblk4
 
 inblk1:	ld	a,(endblp)
@@ -465,7 +468,7 @@ delble:	pop	hl
 	ret
 
 
-;---- wissen van een blok ----
+;---- erase a block ----
 
 delblk:	push	hl
 	ld	hl,delwrd
@@ -519,7 +522,7 @@ delbl5:	ld	a,(hl)
 	ld	(hl),a
 	jr	delbl7
 
-;---- copieren van een blok ----
+;---- copy a block ----
 
 copblk:	push	hl
 	push	hl
@@ -579,7 +582,7 @@ copbl_3:	call	srlf3dd
 	jr	copbl_2
 
 copbl_1:
-	ld	a,(begblp)	;voor- of achteruit copieren
+	ld	a,(begblp)	;copy forwards or backwards
 	ld	b,a
 	ld	a,(pat)
 	cp	b
@@ -751,7 +754,7 @@ copblr:
 
 
 
-;---- exchange blok ----
+;---- exchange block ----
 
 chnblk:	push	hl
 	ld	hl,excwrd
@@ -823,9 +826,9 @@ chnbl7:	inc	hl
 
 
 
-ybllen:	ld	a,(begblp)	;de= aantal y-rijen
-	ld	b,a	;b = aantal x-rijen
-	ld	a,(endblp)	;hl= beginadres blok
+ybllen:	ld	a,(begblp)	;de= number of y rows
+	ld	b,a	;b = number of x rows
+	ld	a,(endblp)	;hl= begin adress of block
 	sub	b
 	inc	a
 	ld	b,a
@@ -994,12 +997,12 @@ blkch9:	scf
 
 
 ;-----------------------------------
-;-         cursorbesturing         -
+;-         cursor control          -
 ;-----------------------------------
 
 
 
-;*** cursor rechts ***
+;*** cursor right ***
 
 curri:	call	tabtoets
 	jp	z,posri
@@ -1020,7 +1023,7 @@ curri3:	add	a,4
 curri2:	ld	(0f3ddh),a
 	ret
 
-;*** cursor links ***
+;*** cursor left ***
 
 curlef:	call	tabtoets
 	jp	z,poslef
@@ -1041,7 +1044,7 @@ curle3:	sub	4
 curle2:	ld	(0f3ddh),a
 	ret
 
-;*** cursor omhoog ***
+;*** cursor up ***
 
 curup:	call	tabtoets
 	jp	z,posup
@@ -1061,7 +1064,7 @@ curup:	call	tabtoets
 curup2:	ld	(0f3dch),a
 	ret
 
-;*** cursor omlaag ***
+;*** cursor down ***
 
 curmakpts:	call	makpts
 curdow:	call	tabtoets
@@ -1082,7 +1085,7 @@ curdow:	call	tabtoets
 curdo2:	ld	(0f3dch),a
 	ret
 
-; *** tab-toets ***
+; *** tab key ***
 
 curtab:	call	tabtoets
 	jp	nz,info
@@ -1096,7 +1099,7 @@ curtab:	call	tabtoets
 	jp	z,posdow
 	ret
 
-; *** pattern verder ***
+; *** pattern forward ***
 
 patri:	ld	a,(pat)
 	cp	76
@@ -1108,7 +1111,7 @@ patri:	ld	a,(pat)
 	call	makpat
 	jp	prtpat
 
-; *** pattern terug ***
+; *** pattern back ***
 
 patlef:	ld	a,(pat)
 	cp	1
@@ -1120,7 +1123,7 @@ patlef:	ld	a,(pat)
 	call	makpat
 	jp	prtpat
 
-; *** 4 patterns verder ***
+; *** 4 patterns further ***
 
 patup:	ld	a,(pat)
 	cp	76
@@ -1144,7 +1147,7 @@ maxpl:	add	hl,de
 	djnz	maxpl
 	jr	patup2
 
-; *** 4 patterns terug ***
+; *** 4 patterns back ***
 
 patdow:	ld	a,(pat)
 	cp	1
@@ -1168,7 +1171,7 @@ minpl:	add	hl,de
 	jr	patdo2
 
 
-; *** position verder ***
+; *** position forward ***
 
 posri:	ld	a,(pos)
 	cp	199
@@ -1180,7 +1183,7 @@ posri2:	call	prtpos
 
 
 
-; *** position terug ***
+; *** position back ***
 
 poslef:	ld	a,(pos)
 	or	a
@@ -1190,7 +1193,7 @@ poslef:	ld	a,(pos)
 posle2:	call	prtpos
 	jp	pospat
 
-; *** 4 positions verder ***
+; *** 4 positions forward ***
 
 posup:	ld	a,(pos)
 	cp	195
@@ -1202,7 +1205,7 @@ posup:	ld	a,(pos)
 maxpos:	ld	a,195
 	ret
 
-; *** 4 positions terug ***
+; *** 4 positions back ***
 
 posdow:	ld	a,(pos)
 	cp	4
@@ -1215,7 +1218,7 @@ minpos:	ld	a,4
 	ret
 
 
-; *** insert positie ***
+; *** insert position ***
 
 inspos:	push	hl
 	ld	a,(pos)
@@ -1257,7 +1260,7 @@ inspo2:	call	prtlen
 inspoe:	pop	hl
 	ret
 
-; *** delete positie ***
+; *** delete position ***
 
 delpos:	push	hl
 	ld	a,(pos)
@@ -1314,7 +1317,7 @@ addps2:	pop	hl
 	ret
 
 
-;--- zoek juiste pattern bij de positie ---
+;--- find the correct pattern for the position ---
 
 pospat:	ld	a,(posmen)
 	or	a
@@ -1340,7 +1343,7 @@ pospa2:	add	hl,de
 	djnz	pospa2
 	ret
 
-; *** lengte verder ***
+; *** length forward ***
 
 lenri:	ld	a,(xleng)
 	cp	199
@@ -1349,7 +1352,7 @@ lenri:	ld	a,(xleng)
 	ld	(xleng),a
 	jp	prtlen
 
-; *** lengte terug ***
+; *** length back ***
 
 lenlef:	ld	a,(xleng)
 	or	a
@@ -1358,7 +1361,7 @@ lenlef:	ld	a,(xleng)
 	ld	(xleng),a
 	jp	prtlen
 
-; *** 4 lengtes verder ***
+; *** 4 length forward ***
 
 lenup:	ld	a,(xleng)
 	cp	195
@@ -1369,7 +1372,7 @@ lenup:	ld	a,(xleng)
 maxlen:	ld	a,195
 	ret
 
-; *** 4 lengtes terug ***
+; *** 4 length back ***
 
 lendow:	ld	a,(xleng)
 	cp	4
@@ -1481,7 +1484,7 @@ inpem6:	xor	a
 	jr	inpeme
 
 
-;**** wis alle muziekdata ****
+;**** delete all music data ****
 
 clrsng:	push	hl
 	ld	hl,clrsnt
@@ -1512,7 +1515,7 @@ resall:
 	jp	ramld5
 
 
-;**** wis pattern ****
+;**** clear pattern ****
 
 clrpat:	push	hl
 	ld	hl,xbegmd-13*16
@@ -1531,7 +1534,7 @@ clrpa2:	add	hl,de
 	pop	hl
 	ret
 
-;**** wis channel ****
+;**** erase channel ****
 
 clrchn:	push	hl
 	call	chnadr
@@ -1569,7 +1572,7 @@ clrch8:	ld	a,(hl)
 	jr	clrch7
 
 
-;**** haal kanaal octaaf omhoog / omlaag ****
+;**** get channel up/down octave ****
 
 
 octup:
@@ -1641,7 +1644,7 @@ octdo5:	ld	(hl),a
 	ret
 
 
-;**** haal kanaal noot omhoog / omlaag ****
+;**** move channel note up/down ****
 
 
 notup:
@@ -1713,9 +1716,9 @@ notdo5:	ld	(hl),a
 	djnz	notdo3
 	jr	notup6
 
-noterr:	ld	hl,nptxt	;noot-verander error
+noterr:	ld	hl,nptxt	;note-change error
 	jr	octer2
-octerr:	ld	hl,nptxt	;octaaf-verander error
+octerr:	ld	hl,nptxt	;octave-change error
 octer2:	call	prtgetkey
 	call	clrlin
 	pop	hl
@@ -1723,7 +1726,7 @@ octer2:	call	prtgetkey
 	ret
 
 
-;*** zet kanaal aan/uit ***
+;*** turn channel on/off ***
 
 chonof:	push	hl
 	call	srlf3dd
@@ -1750,7 +1753,7 @@ chono2:	ld	a,10
 
 
 
-;*** zoek uit welk adres eerste noot van huidige kanaal is ***
+;*** find out which address is first note of current channel ***
 
 chnadr:	ld	a,(pat)
 	ld	b,a
@@ -1784,7 +1787,7 @@ chnad4:	add	hl,de
 
 
 
-; **** copieer kanaal binnen pattern ****
+; **** copy channel within pattern ****
 
 
 echcop:	ld	a,(begblp)
@@ -1927,7 +1930,7 @@ chexc4:	ld	c,(hl)
 
 
 ;---------------------------------------------------
-;-	 invoeren van events		  -
+;-	 entering events		  -
 ;---------------------------------------------------
 
 
@@ -1947,7 +1950,7 @@ susevn:	ld	a,237
 modevn:	ld	a,238
 	jr	offev2
 
-;--- voer noot in ---
+;--- enter note ---
 
 inpnot:	ex	af,af'
 	ld	a,(0f3ddh)
@@ -2067,7 +2070,7 @@ notdt2:	db 10-12,12-12,1-12,3-12,5-12,6-12,8-12
 
 
 
-;--- voer frequency in ---
+;--- enter frequency ---
 
 inpfrq:	ex	af,af'
 	cp	"0"
@@ -2107,7 +2110,7 @@ inpes4:	pop	af
 	jp	makpts
 
 
-;--- voer volume samples in ---
+;--- enter volume samples ---
 
 inpvol:	ex	af,af'
 	push	hl
@@ -2126,7 +2129,7 @@ inpvol:	ex	af,af'
 	jp	curdow
 
 
-;--- voer drum 1 in ---
+;--- enter drum 1 ---
 
 inpdr1:	ld	a,15
 	ld	(maxget),a
@@ -2151,7 +2154,7 @@ inpdr5:	sla	a
 	jp	curmakpts
 
 
-;--- voer drum 2 in ---
+;--- enter drum 2 ---
 
 inpdr2:	ld	a,16
 	ld	(maxget),a
@@ -2178,7 +2181,7 @@ aganum:	ld	a,(0f3ddh)
 	jp	makpts
 
 
-;--- voer getal in ---
+;--- enter number ---
 
 inpnum:	ld	hl,0
 	ld	(temnum),hl
@@ -2349,7 +2352,7 @@ inprv3:	call	getkey
 	ld	a,b
 	call	z,inprv5
 
-	add	a,227 - "0"             ;positief
+	add	a,227 - "0"             ;positive
 	ld	hl,0f3ddh
 	dec	(hl)
 	dec	(hl)
@@ -2364,7 +2367,7 @@ inprv5:	cp	"0"
 	ld	b,a
 	ld	a,9
 	sub	b
-	sub	9	;negatief
+	sub	9	;negative
 	add	a,"0"
 	ret
 
@@ -2378,7 +2381,7 @@ inprv6:	ld	hl,0f3ddh
 
 ;--- input link event ---
 
-inplnk:	push	hl	;voer koppelen noten in
+inplnk:	push	hl	;enter pairing notes
 	bios	chput
 inplk1:	call	getkey
 	cp	ESC
@@ -2397,7 +2400,7 @@ inplk3:	call	getkey
 	cp	":"
 	jr	nc,inplk3
 
-	add	a,189-"0"         ;positief
+	add	a,189-"0"         ;positive
 inplk6:	ld	hl,0f3ddh
 	dec	(hl)
 	dec	(hl)
@@ -2418,7 +2421,7 @@ inplk5:	call	getkey
 	ld	b,a
 	ld	a,9
 	sub	b
-	add	a,180	;negatief
+	add	a,180	;negative
 	jp	inplk6
 
 
@@ -2462,7 +2465,7 @@ inpbr4lus:	call	getkey
 
 ;--- input pitch bend event ---
 
-inppit:	push	hl	;voer pitch bending in
+inppit:	push	hl	;enter pitch bending
 	bios	chput
 inppt1:	call	getkey
 	cp	ESC
@@ -2480,7 +2483,7 @@ inppt3:	call	getkey
 	jr	c,inppt3
 	cp	":"
 	jr	nc,inppt3
-	add	a,208- "0"         ;positief
+	add	a,208- "0"         ;positive
 inppt6:	ld	hl,0f3ddh
 	dec	(hl)
 	dec	(hl)
@@ -2501,7 +2504,7 @@ inppt5:	call	getkey
 	ld	b,a
 	ld	a,9
 	sub	b
-	add	a,199	;negatief
+	add	a,199	;negative
 	jp	inppt6
 
 
@@ -2700,7 +2703,7 @@ inpstat4:	ld	a,(0f3ddh)
 	jp	makpts
 
 
-;--- invoer van getal bestaande uit 2 cijfers ---
+;--- entry of a number consisting of 2 digits ---
 
 inp2nm:	call	getkey
 	cp	ESC
@@ -2758,7 +2761,7 @@ inp2ny:	sub	2
 
 
 ;-----------------------------------
-;-         bouw pattern op         -
+;-         build pattern         -
 ;-----------------------------------
 
 
@@ -2774,7 +2777,7 @@ makpat:	push	hl
 	ld	(temreg),hl
 	call	setwrt
 	call	beppat
-	ld	b,16	;aantal regels
+	ld	b,16	;number of rules
 prtreg:	push	bc
 
 	push	hl
@@ -2785,7 +2788,7 @@ prtreg:	push	bc
 	call	setwrt
 	pop	hl
 
-	ld	b,9	;aantal kolommen
+	ld	b,9	;number of columns
 prtkol:	push	bc
 	push	hl
 	ld	a,(hl)
@@ -3088,10 +3091,10 @@ makblk:	push	hl
 	ld	a,(begblp)
 	dec	a
 	cp	b
-	ret	nc	;kleiner dan begpat,ret
+	ret	nc	;less than begpat, ret
 	ld	a,(endblp)
 	cp	b
-	ret	c	;groter dan endpat,ret
+	ret	c	;greater than endpat, ret
 	push	hl
 	ld	hl,0800h+5*10
 	ld	b,16
@@ -3100,11 +3103,11 @@ makblk:	push	hl
 	ld	c,a
 	ld	a,(begblp)
 	cp	c
-	call	z,makbl7	;blok in beginpat
+	call	z,makbl7	;blok in begin pattern
 
 	ld	a,(endblp)
 	cp	c
-	call	z,makbl8	;blok in eindpat
+	call	z,makbl8	;blok in end pattern
 
 makbl5:	push	bc
 	push	hl
@@ -3119,7 +3122,7 @@ makbl5:	push	bc
 	ei
 	ret
 
-makbls:	ld	a,(begblx)	      ;bouw een step op
+makbls:	ld	a,(begblx)	      ;build up a scooter
 	ld	(curxco),a
 	ld	b,a
 	ld	a,(endblx)
@@ -3166,7 +3169,7 @@ makbl3:	ld	a,(curxco)
 	out	(c),a
 	jr	makbl6
 
-makbl7:	ld	a,(endblp)	      ;blok in beginpat
+makbl7:	ld	a,(endblp)	      ;block in start patch
 	cp	c
 	jr	z,makbl9
 	ld	a,(begbly)
@@ -3183,7 +3186,7 @@ makb7l:	add	hl,de
 	ld	c,255
 	ret
 
-makbl8:	ld	a,(endbly)	      ;blok in eindpat
+makbl8:	ld	a,(endbly)	      ;block in end drop
 	ld	b,a
 	ret
 
@@ -3202,12 +3205,12 @@ makb9l:	add	hl,de
 	ld	c,255
 	ret
 
-;*** bouw hele edit-beeld op ***
+;*** build up whole edit image ***
 
 makscr:	ld	hl,0
 	call	setwrt
 	ld	hl,blddt1
-	call	decrc			 ;bouw beeld op
+	call	decrc			 ;build up image
 	call	profdt
 	call	prtnam
 
@@ -3353,7 +3356,7 @@ prtpa2:	pop	af
 prtlen:	push	hl
 	LOCVDP 3,73
 	ld	a,(xleng)
-	call	prtdec			 ;lengte
+	call	prtdec			 ;length
 	ld	a,SPACE
 	out	(c),a
 	pop	hl
@@ -3537,10 +3540,10 @@ printt:	push	hl
 	ret
 
 
-;*** decrunch en print in beeld ***
+;*** decrunch and print in picture ***
 
 decrc:
-drclus:	ld	a,(hl)	;lees data op hl
+drclus:	ld	a,(hl)	;read data of hl
 	cp	0ffh
 	call	z,linfed
 	cp	0fdh
@@ -3554,7 +3557,7 @@ drclus:	ld	a,(hl)	;lees data op hl
 	jr	drclus
 
 drc2:	inc	hl
-	ld	a,(hl)	;aantal *
+	ld	a,(hl)	;number *
 	ld	b,a
 	inc	hl
 	ld	a,(hl)
@@ -3631,14 +3634,14 @@ tempo:	push	hl
 	ld	hl,(0f3dch)
 	push	hl
 	call	wiscol
-	ld	hl,0800h + 6 * 10 + 7	;zet balk neer
+	ld	hl,0800h + 6 * 10 + 7	;drop beam
 	call	setwrt
 	ld	hl,blkdt3
 	ld	b,3
 	otir
-	ld	hl,temptx		;zet tekst onderin
+	ld	hl,temptx		;put text at the bottom
 	call	printt
-	LOCVDP 22,16		;oude tempo
+	LOCVDP 22,16		;old tempo
 	ld	a,(xtempo)
 	ld	b,a
 	ld	a,25
@@ -3666,11 +3669,11 @@ endtm2:	call	clrlin
 	ret
 
 
-; *** voer getal in van 2 cijfers ***
+; *** enter 2-digit number ***
 ;
-; in: l=yco, h=xco, a=0 -> ook eerste cijfer invoeren
-;     (maxget)=maximale waarde
-; uit: a=getal carry=reset of:carry=set-> op escape gedrukt
+; in: l=yco, h=xco, a=0 -> also enter the first digit
+;     (maxget)=maximum value
+; uit: a=getal carry=reset of:carry=set-> pressed escape
 
 
 entgt3:	xor	a
@@ -3742,7 +3745,7 @@ retget:	ld	a,l
 	ld	(0f3dch),hl
 	ret
 
-endget:	pop	hl	;op esc gedrukt
+endget:	pop	hl	;pressed esc
 	pop	hl
 	ld	(0f3dch),hl
 	scf
@@ -3761,12 +3764,12 @@ chloop:	push	hl
 	ld	a,(xloop)
 	push	af
 
-	ld	hl,0800h + 20 * 10 + 7	;zet balk neer
+	ld	hl,0800h + 20 * 10 + 7	;drop beam
 	call	setwrt
 	ld	hl,blkdt3
 	ld	b,3
 	otir
-loplu6:	ld	hl,looptx		;zet tekst onderin
+loplu6:	ld	hl,looptx		;put text at the bottom
 	call	printt
 
 loplus:	call	prtres
@@ -3825,13 +3828,13 @@ loopo:	ld	a,255
 	ld	(xloop),a
 	jr	loplus
 
-loplu5:	ld	hl,loptx2	;zet tekst onderin
+loplu5:	ld	hl,loptx2	;put text at the bottom
 	call	prtgetkey
 	call	clrlin
 	jp	loplu6
 
 
-;**** aantal msx-music kanalen ****
+;**** number of MSX-Music channels ****
 
 numchn:	push	hl
 	ld	a,(xsust)
@@ -3879,7 +3882,7 @@ numcl3:	ld	(hl),2
 
 
 
-;**** scan voor instrumenten e.d. ****
+;**** scan for instruments etc. ****
 
 scan:
 	push	hl
@@ -3895,33 +3898,33 @@ scan:
 	ld	a,(posmen)
 	push	af
 
-	ld	hl,scntxt	;printen tekst
+	ld	hl,scntxt	;print text
 	ld	a,(posmen)
 	or	a
 	call	z,printt
 
 	ld	a,(pospld)
 	or	a
-	jp	nz,scan4	;nz bij play
+	jp	nz,scan4	;nz at play
 
 	ld	a,(xleng)
 	ld	c,a
 	ld	b,0
 	ld	hl,xpos
-	add	hl,bc	;hl = hoogste adres
+	add	hl,bc	;hl =highest adress
 	ld	b,c
 	inc	b	;xleng +1
-	ld	a,(pat)	;zoek pattern
+	ld	a,(pat)	;search pattern
 	ld	c,a
 scanl:	ld	a,(hl)
-	cp	c	;huidige pattern gelijk met pattern
-	jr	z,scan2	;op huidige pos?
+	cp	c	;current pattern same with pattern
+	jr	z,scan2	;at current position?
 	dec	hl
 	djnz	scanl
 
-	ld	a,b	;--- pattern niet in song gevonden
+	ld	a,b	;--- pattern not found in song
 	dec	a	;xleng
-	jp	z,scanl5	;0? dan geen scan nodig...
+	jp	z,scanl5	;0? then no scan needed...
 	ld	a,(xleng)
 	inc	a
 	inc	a
@@ -3998,7 +4001,7 @@ scanl3:	pop	hl
 	call	nz,scanvl
 	inc	hl
 	inc	hl
-	ld	a,(hl)	;command kanaal
+	ld	a,(hl)	;command channel
 	or	a
 	jr	z,scanrm
 	cp	24
@@ -4100,7 +4103,7 @@ scanl5:	pop	af
 	pop	hl
 	ret
 
-scanfq:	ld	hl,mmpdt1-2	;frequentie
+scanfq:	ld	hl,mmpdt1-2	;frequency
 	add	a,a
 	ld	c,a
 	ld	b,0
@@ -4138,20 +4141,20 @@ scantp:	push	hl
 
 play:	ld	a,0ffh
 	ld	(pospld),a
-	ld	a,(scandt)	;scannen?
+	ld	a,(scandt)	;scan?
 	or	a
 	call	nz,scan	;yep!
 	ld	a,(pos)
 	push	af
-	ld	a,(posmen)	;als niet in patpos editor, dan tekst
+	ld	a,(posmen)	;if not in pat/pos editor, then text
 	or	a
 	ld	hl,playt2
 	call	z,printt
 	xor	a
 	ld	(plkbuf),a
 	ld	(debugd),a
-	call	pospat	;zoek juiste beginadres muziekdata
-	call	strmus	;start muziek
+	call	pospat	;find correct starting address music data
+	call	strmus	;start music
 pllus:	ld	a,(plkbuf)
 	or	a
 	jr	z,pllus
@@ -4187,7 +4190,7 @@ patpl:	ld	a,(scandt)
 	ld	a,(xleng)
 	push	af	;lengte
 	ld	a,b
-	ld	(xleng),a	;last pos even gelijk aan pos
+	ld	(xleng),a	;last pos equally equal to pos
 	ld	a,(pat)
 	push	af	;pattern
 	xor	a
@@ -4213,7 +4216,7 @@ patpl:	ld	a,(scandt)
 	ld	a,(hl)
 	push	af
 	ld	a,(pat)
-	ld	(hl),a	;even huidig pattern op huidige pos
+	ld	(hl),a	;even current pattern at current pos
 	call	wiscol
 	call	strmus
 pplus:	ld	a,(plkbuf)
@@ -4284,7 +4287,7 @@ wiscl4:	xor	a
 
 
 
-;**** stereo instellingen ****
+;**** stereo settings ****
 
 stereo:	ld	a,(xchip)
 	cp	2
@@ -4295,12 +4298,12 @@ stereo:	ld	a,(xchip)
 	call	wiscol
 	ld	a,1
 	ld	(stbcnt),a
-	ld	hl,0800h + 9 * 10 + 7	;zet balk neer
+	ld	hl,0800h + 9 * 10 + 7	;drop beam
 	call	setwrt
 	ld	hl,blkdt3
 	ld	b,3
 	otir
-	ld	hl,stertx		;zet tekst onderin
+	ld	hl,stertx		;put text at the bottom
 	call	printt
 stblus:	call	getkey
 	cp	CU
@@ -4404,7 +4407,7 @@ edname:	push	hl
 	ld	de,nambuf
 	ld	bc,40
 	ldir
-	ld	hl,0800h + 1 * 10 + 1	   ;zet balk neer
+	ld	hl,0800h + 1 * 10 + 1	   ;drop beam
 	call	setwrt
 	ld	hl,nablkd
 	ld	b,6
@@ -4415,7 +4418,7 @@ edname:	push	hl
 	ld	(hl),020h
 	ldir
 	call	prtnam
-	ld	hl,nametx	          ;zet tekst onderin
+	ld	hl,nametx	          ;put text at the bottom
 	call	printt
 	ld	h,14
 	ld	l,2
@@ -4564,7 +4567,7 @@ coppt4:	add	hl,de
 	push	de
 	push	bc
 
-copptb:	ld	a,sngpag	;copieer naar lege pagina
+copptb:	ld	a,sngpag	;copy to blank page
 	out	(0feh),a
 	ld	a,(hl)
 	ex	af,af'
@@ -4582,7 +4585,7 @@ copptb:	ld	a,sngpag	;copieer naar lege pagina
 	pop	bc
 	pop	hl
 
-coppta:	ld	a,em1pag	  ;copieer terug naar songpagina
+coppta:	ld	a,em1pag	  ;copy back to song page
 	out	(0feh),a
 	ld	a,(hl)
 	ex	af,af'
@@ -4747,14 +4750,14 @@ ppesc:	pop	af
 	pop	hl
 	ret
 
-ppedat:	MENU	F1,posply	;afspelen song
-	MENU	F2,ppply	;afspelen pattern
+ppedat:	MENU	F1,posply	;play song
+	MENU	F2,ppply	;play pattern
 	MENU	CR,ppri	;rechts
-	MENU	CL,pplef	;links
+	MENU	CL,pplef	;left
 	MENU	CU,ppup	;omhoog
-	MENU	CD,ppdow	;omlaag
+	MENU	CD,ppdow	;down
 	MENU	ESC,ppesc	;escape
-	MENU	SPACE,ppsetx	;spatie
+	MENU	SPACE,ppsetx	;space
 	MENU	18,ppins	;insert
 	MENU	DEL,ppdel	;delete
 	MENU	HOME,pphom	;home
@@ -4951,7 +4954,7 @@ posbl3:	inc	hl
 	ret
 
 
-;***** scanning aan/uit *****
+;***** scanning on/off *****
 
 scansw:	push	hl
 	ld	hl,scntx2
@@ -4970,7 +4973,7 @@ scansw:	push	hl
 
 
 
-;***** note audition aan/uit *****
+;***** note audition on/off *****
 
 nausw:	push	hl
 	xor	a
@@ -4995,7 +4998,7 @@ nausw2:	otir
 	pop	hl
 	ret
 
-;***** equalizer aan/uit *****
+;***** equalizer on/off *****
 
 sweql:	push	hl
 	ld	hl,eqltxt
@@ -5017,7 +5020,7 @@ sweql:	push	hl
 ;***** ramdisk load/save *****
 
 ramdsk:	call	tabtoets
-	jp	z,inspos	;insert positie
+	jp	z,inspos	;insert position
 
 	push	hl
 	call	clrlin
@@ -5035,7 +5038,7 @@ ramdsl:	call	getkey
 	pop	hl
 	ret
 
-ramlod:	call	ramld2	;laad van ramdisk
+ramlod:	call	ramld2	;load from ramdisk
 ramld3:	call	makscr
 	in	a,(0aah)
 	and	01000000b
@@ -5055,7 +5058,7 @@ ramldl:	push	bc
 	djnz	ramldl
 	ret
 
-ramsav:	call	ramsv2	 ;schrijf naar ramdisk
+ramsav:	call	ramsv2	 ;write ramdisk
 	jr	ramld3
 ramsv2:	ld	hl,04000h
 	call	setwrt
@@ -5094,7 +5097,7 @@ ramld6:	in	a,(c)
 	jr	nz,ramld6
 	ret
 
-;*** bewaar scherm ***
+;*** save screen ***
 
 savscr:	ld	a,em2pag
 	out	(0feh),a
@@ -5107,7 +5110,7 @@ savscr:	ld	a,em2pag
 	ret
 
 
-;*** restore scherm ***
+;*** restore screen ***
 
 resscr:	di
 	ld	a,em2pag
@@ -5121,7 +5124,7 @@ resscr:	di
 	ei
 	ret
 
-;*** vermenigvuldigen ***
+;*** multiply ***
 
 multip:	ld	b,8
 	ld	hl,0
@@ -5152,7 +5155,7 @@ getkey:	push	hl
 
 chips:	db	1
 
-;*** start muziek ***
+;*** start music ***
 
 strmus:
 	ld	(sngadr),hl
@@ -5199,12 +5202,12 @@ strmu3:	inc	hl
 	inc	de
 	djnz	strmu2
 
-	ld	b,9	;verplaats start-instrumenten en reverb
+	ld	b,9	;move start instruments and reverb
 	ld	iy,xbegvm+8
 	ld	ix,xrever
 	ld	hl,laspl1+176+6	;8*22+9
 	ld	de,-27	;22+5?
-mrlus:	ld	(hl),0	;pitch bend uit
+mrlus:	ld	(hl),0	;pitch bend off
 	inc	hl
 	inc	hl
 	inc	hl
@@ -5212,16 +5215,16 @@ mrlus:	ld	(hl),0	;pitch bend uit
 	ld	(hl),a	;detune
 	inc	hl
 	ld	a,(iy+0)
-	ld	(hl),a	;begininstrument module
+	ld	(hl),a	;begin instrument of Music Module
 	inc	hl
 	ld	a,(iy+9)
-	ld	(hl),a	;begininstrument pac
+	ld	(hl),a	;beginin strument of FMPAC
 	inc	ix
 	dec	iy
 	add	hl,de
 	djnz	mrlus
 
-	call	sinsmm          ;set intrumenten module
+	call	sinsmm          ;set intrument of Music Module
 	call	sinspa
 	ld	a,(xtempo)
 	ld	(speed),a
@@ -5229,7 +5232,7 @@ mrlus:	ld	(hl),0	;pitch bend uit
 	ld	(tpval),a
 	ret
 
-;*** stel (begin)instrumenten van de module in ***
+;*** set (initial) instruments of the Music Module ***
 
 sinsmm:	ld	de,mmrgad
 	ld	hl,xbegvm
@@ -5246,14 +5249,14 @@ sinsm3:	add	hl,de
 	djnz	sinsm3
 	pop	de
 
-	push	hl	;zet begin-brightness neer
+	push	hl	;drop initial brightness
 	inc	hl
 	inc	hl
 	ld	a,(hl)
 	ld	(iy+0),a
 	pop	hl
 
-	ld	b,9	;verplaats instrument zelf
+	ld	b,9	;move instrument itself
 sinsm2:	ld	a,(de)
 	ld	c,a
 	ld	a,(hl)
@@ -5268,7 +5271,7 @@ sinsm2:	ld	a,(de)
 	pop	bc
 	djnz	sinsm4
 
-	ld	a,0f0h	;beginsettings samples
+	ld	a,0f0h	;begin setting samples
 	ld	c,16
 	call	fmmout
 	ld	a,051h
@@ -5291,7 +5294,7 @@ sinsm2:	ld	a,(de)
 	ret
 
 
-;*** stel begininstrumentuen van de pac in ***
+;*** set initial FMPAC instruments ***
 
 sinspa:	ld	hl,xbegvp
 	ld	iy,laspl1+21
@@ -5322,22 +5325,22 @@ sinspi:	push	bc
 	inc	hl
 	ld	b,(hl)
 	add	a,b
-	ld	bc,22	;teller voor brightness
+	ld	bc,22	;counter for brightness
 	add	iy,bc
 	pop	hl
 	pop	bc
-	call	pacout	;zet instrument data
+	call	pacout	;convert instrument data
 	inc	hl
 	inc	c
 	djnz	sinspi
-	xor	a	;drums uit
+	xor	a	;drums off
 	ld	c,0eh
 	call	fpcout
 
 	pop	af
 	ret	z
 
-	ld	de,xdrvol	;zet drumdata
+	ld	de,xdrvol	;set drumdata
 	ld	hl,drmreg
 	ld	b,9
 setdrm:	ld	c,(hl)
@@ -5348,7 +5351,7 @@ setdrm:	ld	c,(hl)
 	djnz	setdrm
 	ret
 
-sinspo:	push	hl              ;zet original fm-pac
+sinspo:	push	hl              ;set original FMPAC
 	sub	15
 	ld	b,a
 	ld	hl,xorgp1-8
@@ -5532,15 +5535,15 @@ plynp2:	ld	a,(de)
 
 
 
-;*** muziek interrupt routine ***
+;*** music interrupt routine ***
 
 musint:	di
 
 	KEYSCAN 7,2
-	call	z,setkbf	;afgebroken met esc
+	call	z,setkbf	;aborted with esc
 
 	KEYSCAN 8,0
-	call	z,setkbf	;afgebroken met spatie?
+	call	z,setkbf	;hyphenated with space?
 
 	call	dopsg
 	call	dopit
@@ -5550,12 +5553,12 @@ musint:	di
 	ld	hl,spdcnt
 	inc	(hl)
 	cp	(hl)
-	jp	nz,secint	;misschien bijna?
+	jp	nz,secint	;maybe almost?
 	ld	(hl),0
 
 	ld	a,(equals)
 	or	a
-	jp	z,eql4	;sla equalizer over als uit
+	jp	z,eql4	;skip equalizer as off
 
 	ld	hl,(sngadr)
 	ld	de,chnwc1
@@ -5667,14 +5670,14 @@ eql8:	ld	a,(hl)
 	jp	eql5
 
 
-eql4:	ld	iy,laspl1	;laatst gespeelde noot
-	ld	hl,(sngadr)	;songdata-adres
-	ld	b,9	;aantal kanalen
-	ld	de,chnwc1	;stereo instellingen
+eql4:	ld	iy,laspl1	;last note played
+	ld	hl,(sngadr)	;songdata-adress
+	ld	b,9	;number of channels
+	ld	de,chnwc1	;stereo settings
 intl1:	push	bc
 	ld	a,(de)
 	or	a
-	jp	z,intl3	;kanaal uit...
+	jp	z,intl3	;channel off...
 	ld	a,(hl)
 	or	a
 	jp	z,intl3	;empty event
@@ -5685,13 +5688,13 @@ intl1:	push	bc
 	jp	c,onevn	;on event
 	jp	z,offevt	;off event
 	cp	114
-	jp	c,chgins	;instrumentwissel
+	jp	c,chgins	;instrument change
 	cp	177
-	jp	c,chgvol	;volumewissel
+	jp	c,chgvol	;volume change
 	cp	180
-	jp	c,chgste	;stereo-preset wissel
+	jp	c,chgste	;stereo-preset change
 	cp	199
-	jp	c,lnkevn	;koppel noten
+	jp	c,lnkevn	;couple notes
 	cp	218
 	jp	c,chgpit	;pitch bending
 	cp	224
@@ -5734,7 +5737,7 @@ cmdint:	inc	hl
 	ld	(sngadr),hl
 endint:
 	KEYSCAN 7,4
-	call	z,debug          ;afgebroken met 'stop'-> debug
+	call	z,debug          ;aborted with 'stop'-> debug
 oldint:	ret
 	ret
 	ret
@@ -5753,13 +5756,13 @@ secint:	dec	a
 
 	ld	a,(posmen)
 	or	a
-	jp	nz,posshw	;zet balkje neer in patpos menu
+	jp	nz,posshw	;drop bar in pat/pos menu
 
 secin3:	ld	a,(posmen)
 	or	a
 	jp	nz,secin2
 	ld	a,(step)
-	call	wiscl3	;zet balk neer
+	call	wiscl3	;drop beam
 	ld	hl,blkdat
 	add	a,a
 	ld	c,a
@@ -5786,10 +5789,10 @@ secin3:	ld	a,(posmen)
 	or	b
 	out	(c),a
 
-secin2:	ld	iy,laspl1	;laatst gespeelde noot tabel
-	ld	hl,(sngadr)	;songdata-adres
-	ld	b,9	;aantal kanalen
-	ld	de,chnwc1	;stereo instellingen
+secin2:	ld	iy,laspl1	;last played note table
+	ld	hl,(sngadr)	;songdata-adress
+	ld	b,9	;number of channels
+	ld	de,chnwc1	;stereo settings
 intl4:	push	bc
 	ld	a,(hl)
 	or	a
@@ -5830,13 +5833,13 @@ mmple:
 	add	a,c
 	cp	96+48+1
 	jr	c,mmpl4
-	sub	96	;> 96? dan 96 er af halen (97 -> 1)
+	sub	96	;> 96? then take 96 off (97 -> 1)
 	jr	mmpl3
 mmpl4:	cp	1+48
 	jr	nc,mmpl3
-	add	a,96	;< 1? dan 96 optellen (-2 -> 95)
+	add	a,96	;< 1? then add 96 (-2 -> 95)
 mmpl3:	sub	48
-	ld	(iy+0),a	;sla noot op
+	ld	(iy+0),a	;save note
 	ld	hl,pafreq-1
 	add	a,a
 	add	a,l
@@ -5864,13 +5867,13 @@ pacple:	ld	a,(tpval)	;transpose value
 	add	a,c
 	cp	96+48+1
 	jr	c,pacpl4
-	sub	96	;> 96? dan 96 er af halen (97 -> 1)
+	sub	96	;> 96? then take 96 off (97 -> 1)
 	jr	pacpl3
 pacpl4:	cp	1+48
 	jr	nc,pacpl3
-	add	a,96	;< 1? dan 96 optellen (-2 -> 95)
+	add	a,96	;< 1? then add 96 (-2 -> 95)
 pacpl3:	sub	48
-	ld	(iy+5),a	;laatst gespeelde noot
+	ld	(iy+5),a	;last played note
 	ld	hl,pafreq-1
 	add	a,a
 	add	a,l
@@ -5878,7 +5881,7 @@ pacpl3:	sub	48
 	jr	nc,pacpl2
 	inc	h
 pacpl2:	ld	a,(hl)
-	ld	(iy+18),a	;freq rough
+	ld	(iy+18),a	;frequency rough
 	dec	hl
 	ld	a,(hl)
 	add	a,(iy+9)	;reverb
@@ -6003,7 +6006,7 @@ chgpi2:	ld	(iy+15),0ffh
 	call	nz,chpidm
 	jp	intl2
 
-;-- verander reverberation instellingen --
+;-- change reverberation settings --
 
 chgrev:	sub	227
 	ld	(iy+9),a
@@ -6013,7 +6016,7 @@ chgmod:	ld	a,2
 	jp	intl2
 
 
-; *** position verder 2 ***
+; *** position forward 2 ***
 
 posri3:	push	af
 	ld	a,(xleng)
@@ -6051,41 +6054,41 @@ pospa3:	ld	c,a
 	ret
 
 
-;----- muziek module routines -----
+;----- Music Module routines -----
 
 
-;-- speel noot af --
+;-- play note --
 
 mmpl:	ld	a,(iy+17)	;freq fine
 	ld	c,(iy+7)	;register
 	call	fmmout
 
-	ld	(iy+1),a	;laatst gespeelde freq. fine
+	ld	(iy+1),a	;last played freq. fine
 	set	4,c	;bereken register
 	ld	a,(iy+16)	;frequency rough
 	call	fmmout
 	set	5,a
-	ld	(iy+2),a	;laatst gespeelde frq rough
+	ld	(iy+2),a	;last played frequency rough
 	jp	fmmout
 
 
 
-;-- zet noot uit --
+;-- set note off --
 
 offmmp:	ld	c,(iy+7)
 	ld	a,(iy+1)
 	call	fmmout
 	ld	a,(iy+2)
-	set	4,c	;bereken register (8 t-states!)
+	set	4,c	;calculate register (8 t-states!)
 	and	011011111b	;res 5,a
-	ld	(iy+2),a	;laatst gespeelde frq rough
+	ld	(iy+2),a	;last played frequency rough
 	jp	fmmout
 
-;-- wissel van instrument --
+;-- switch instruments --
 
 chmodi:	ld	a,c
-	push	bc	;verander instrumenten module
-	ld	(iy+10),a	;laatst gekozen instrumentnr
+	push	bc	;change instruments of Music Module
+	ld	(iy+10),a	;last played frequency instrument number
 	ld	b,a
 	ld	hl,xmmvoc-9
 	ld	de,9
@@ -6094,7 +6097,7 @@ chmoi2:	add	hl,de
 	pop	bc
 	push	hl
 
-	inc	hl	;verplaats brightness
+	inc	hl	;move brightness
 	inc	hl
 	ld	a,(hl)
 	ld	(iy+20),a
@@ -6108,7 +6111,7 @@ chmoi3:	add	hl,de
 	djnz	chmoi3
 	pop	de
 
-	ld	b,9	;gooi instrumentdata naar audio
+	ld	b,9	;throw instrument data into audio
 chmoi4:	ld	c,(hl)
 	ld	a,(de)
 	call	fmmout
@@ -6118,7 +6121,7 @@ chmoi4:	ld	c,(hl)
 	ret
 
 
-;-- verander volume --
+;-- change volume --
 
 chmodv:	ld	a,c
 	ex	af,af'
@@ -6136,28 +6139,28 @@ chmov2:	add	hl,de
 	jp	fmmout
 
 
-;-- verander brightness --
+;-- change brightness --
 
-chmodbrg:	ld	a,(iy+20)	;benodigde registerwaarde
-	and	11000000b	;alleen key scale level
+chmodbrg:	ld	a,(iy+20)	;necessary registry value
+	and	11000000b	;key scale level only
 	ld	e,a
 
 	ld	a,(iy+20)
-	and	00111111b	;alleen brightness
+	and	00111111b	;only brightness
 	ld	b,a
-	ld	a,c	;brightness waarde
-	add	a,b	;tel op bij huidige brightness
+	ld	a,c	;brightness value
+	add	a,b	;add to current brightness
 
-	add	a,e	;zet key scale level er weer bij
+	add	a,e	;add key scale level again
 	ld	(iy+20),a
 	ld	c,(iy+13)
 	dec	c
 	dec	c
 	dec	c
-	jp	fmmout	;en stuur naar msx-audio
+	jp	fmmout	;and send to MSX-Audio
 
 
-;-- verander stereo instelling --
+;-- change stereo setting --
 
 chstdp:	ld	(iy+6),0
 	ld	a,c
@@ -6171,10 +6174,10 @@ chstdp:	ld	(iy+6),0
 	call	z,msxuit
 	ret
 
-;-- koppelen van noten --
+;-- linking notes --
 
-chlkmm:	ld	a,(iy+0)	;laatst gespeelde nootnr.
-	add	a,c	;c=link waarde
+chlkmm:	ld	a,(iy+0)	;last played note number.
+	add	a,c	;c=link value
 	ld	(iy+0),a
 
 	ld	hl,pafreq-1
@@ -6197,19 +6200,19 @@ chlkm2:	push	de
 	ld	h,(iy+9)
 	add	a,h
 	add	a,h
-	ld	(iy+1),a	;laatst gespeelde freq. fine
+	ld	(iy+1),a	;last played frequency fine
 	ld	c,(iy+7)	;register
 	call	fmmout
 
 	set	4,c	;bereken register (8 t-states!)
 	ld	a,(mmfrqs)	;frequency rough
 	or	0100000b	;set 5,a
-	ld	(iy+2),a	;laatst gespeelde frq rough
-	ld	(iy+6),0	;pitch bending uit
+	ld	(iy+2),a	;last played frequency rough
+	ld	(iy+6),0	;pitch bending off
 	jp	fmmout
 
 
-;-- zet pitch bending aan --
+;-- turn on pitch bending --
 
 chpidm:	ld	h,(iy+2)
 	bit	1,h
@@ -6284,7 +6287,7 @@ mdrblk:	add	a,a
 	ld	b,0
 	add	hl,bc
 
-	ld	c,9	;beginadres
+	ld	c,9	;begin adress
 	ld	a,(hl)
 	call	fmmout
 	inc	hl
@@ -6292,7 +6295,7 @@ mdrblk:	add	a,a
 	inc	c
 	call	fmmout
 	inc	hl
-	ld	a,(hl)	;eindades
+	ld	a,(hl)	;end adress
 	inc	c
 	call	fmmout
 	inc	hl
@@ -6304,7 +6307,7 @@ mdrblk:	add	a,a
 
 
 
-;----- fm-pac routines -----
+;----- FMPAC routines -----
 
 pacpl:
 ;-- speel noot af --
@@ -6320,10 +6323,10 @@ pacpl:
 	ld	a,(iy+18)	;frequency rough
 	call	fpcout
 	set	4,a
-	ld	(iy+4),a	;laatst gespeelde frq rough
+	ld	(iy+4),a	;last played frequency rough
 	jp	fpcout
 
-;--- zet noot uit met sustain ---
+;--- turn note off with sustain ---
 
 suspap:	ld	l,0100000b
 	jr	offpa2
@@ -6333,20 +6336,20 @@ offpap:	ld	l,0
 offpa2:	ld	c,(iy+8)	;register
 	ld	a,(iy+3)
 	call	fpcout
-	ld	a,c	;bereken register
+	ld	a,c	;calculate register
 	add	a,010h
 	ld	c,a
 	ld	a,(iy+4)
 	and	011101111b	;res 4,a
 	or	l
-	ld	(iy+4),a	;laatst gespeelde frq rough
+	ld	(iy+4),a	;last played frequency rough
 	jp	fpcout
 
 
-;-- wissel van instrument --
+;-- switch instruments --
 
 chpaci:	ld	a,c
-	ld	(iy+11),a	;laatst gekozen instrument
+	ld	(iy+11),a	;last selected instruments
 	dec	a
 	add	a,a
 	ld	c,a
@@ -6366,17 +6369,17 @@ chpai2:	inc	hl
 	ld	c,(iy+12)	;register
 	jp	fpcout
 
-chpaco:	exx		;zet original fm-pac
+chpaco:	exx		;set original FMPAC
 	sub	15
 	rlca
 	rlca
 	rlca		;* 8
 	ld	b,0
-	ld	c,a	;b is nog 0
+	ld	c,a	;b is still 0
 	ld	hl,xorgp1-8
 	add	hl,bc
 
-	push	hl	;verplaats brightness
+	push	hl	;move brightness
 	inc	hl
 	inc	hl
 	ld	a,(hl)
@@ -6394,14 +6397,14 @@ chpao3:	ld	a,(hl)
 	jp	chpai2
 
 
-;-- wissel van volumes --
+;-- switch volumes --
 
 chpacv:	ld	a,c
 	srl	a
-	srl	a	;deel door 4
+	srl	a	;divide by 4
 	ex	af,af'
 	ld	hl,xbegvp
-	ld	a,(iy+11)	;instrumentnr
+	ld	a,(iy+11)	;instrument number
 
 	ld	b,0
 	add	a,a
@@ -6416,19 +6419,19 @@ chpcv2:	rlca
 	rlca
 	rlca
 	rlca
-	ld	b,a	;juiste intrument
+	ld	b,a	;correct instrument
 	ld	c,(iy+12)	;register
 	ex	af,af'
 	xor	b
 	jp	fpcout
 
-;-- koppelen van noten --
+;-- linking notes --
 
-chlkpa:	ld	a,(iy+5)	;laatst gespeelde nootnr
-	add	a,c	;c=link waarde
+chlkpa:	ld	a,(iy+5)	;last played note number
+	add	a,c	;c=link value
 	ld	(iy+5),a
 
-	ld	hl,pafreq-1	;bereken freq
+	ld	hl,pafreq-1	;calculate frequency
 	add	a,a
 	add	a,l
 	ld	l,a
@@ -6439,21 +6442,21 @@ chlkp2:	ld	a,(hl)
 	dec	hl
 	ld	a,(hl)
 	add	a,(iy+9)	;reverb
-	ld	(iy+3),a	;laatst gespeelde freq. fine
+	ld	(iy+3),a	;last played frequency fine
 	ld	c,(iy+8)
 	call	fpcout
 
-	ld	a,c	;bereken register
+	ld	a,c	;calculate register
 	add	a,010h
 	ld	c,a
 	ld	a,(mmfrqs)	;frequency rough
 	or	010000b	;set 4,a
-	ld	(iy+4),a	;laatst gespeelde frq rough
+	ld	(iy+4),a	;last played frequency rough
 	ld	(iy+6),0
 	jp	fpcout
 
 
-;--- verander brightness ---
+;--- change brightness ---
 
 chpacbrg:	ld	a,(iy+11)
 	dec	a
@@ -6464,28 +6467,28 @@ chpacbrg:	ld	a,(iy+11)
 	add	hl,de
 	ld	a,(hl)
 	cp	16
-	ret	c	;Geen original? Ook geen brightness!!
+	ret	c	;No original? No brightness either!!
 
-	ld	a,(iy+21)	;benodigde registerwaarde
-	and	11000000b	;alleen key scale level
+	ld	a,(iy+21)	;necessary registry value
+	and	11000000b	;key scale level only
 	ld	e,a
 
 	ld	a,(iy+21)
-	and	00111111b	;alleen brightness
+	and	00111111b	;only brightness
 	ld	b,a
-	ld	a,c	;brightness waarde
-	add	a,b	;tel op bij huidige brightness
+	ld	a,c	;brightness value
+	add	a,b	;add to current brightness
 
-	add	a,e	;zet key scale level er weer bij
+	add	a,e	;add key scale level again
 	ld	(iy+21),a
 	ld	c,2
-	jp	fpcout	;en stuur naar msx-audio
+	jp	fpcout	;and send to MSX-Audio
 
 
 
 
 
-;-- verander pitch bending --
+;-- change pitch bending --
 
 chpidp:	ld	a,(iy+4)
 
@@ -6499,7 +6502,7 @@ chpidp:	ld	a,(iy+4)
 	ld	(iy+3),a
 	ret
 
-;-- fm-pac drum --
+;-- FMPAC drum --
 
 pacdrm:	ld	a,(hl)
 	and	01111b
@@ -6554,7 +6557,7 @@ psgl1:	ld	a,(hl)
 	jp	dopsg2
 
 
-;-- wijzigen van tempo --
+;-- change tempo --
 
 chgtmp:	push	hl
 	and	00011111b
@@ -6573,7 +6576,7 @@ chgtmp:	push	hl
 	jp	cmdint
 
 
-;-- einde van een pattern --
+;-- end of pattern --
 
 
 endop2:	ld	a,15
@@ -6581,7 +6584,7 @@ endop2:	ld	a,15
 	jp	cmdint
 
 
-;-- wisselen van drumset --
+;-- change drumset --
 
 chgdrs:	call	chgdrs2
 	jp	cmdint
@@ -6608,7 +6611,7 @@ chgdrl:	ld	c,(hl)
 	pop	hl
 	ret
 
-;--- wisselen van transpose ---
+;--- change transpose ---
 
 chgtrs:	cp	31
 	ret	c	;status bytes...
@@ -6677,12 +6680,12 @@ dopit2:	inc	de
 
 pitmm:	push	hl
 	dec	h
-	jr	nz,modmm	;modulatie
-	ld	l,(iy+14)	;pitch bend grootte
+	jr	nz,modmm	;modulation
+	ld	l,(iy+14)	;pitch bend size
 	ld	h,(iy+15)
 	ld	c,(iy+1)
-	ld	b,(iy+2)	;laatst gespeelde freq
-	bit	7,h	;pitch bend omlaag
+	ld	b,(iy+2)	;last played frequency
+	bit	7,h	;pitch bend down
 	jr	nz,pitmm2
 	add	hl,hl
 	add	hl,bc
@@ -6696,7 +6699,7 @@ pitmm4:	ld	(iy+1),l
 	ld	a,h
 	or	b
 	ld	(iy+2),a
-	set	4,c	;bereken register (8 t-states!)
+	set	4,c	;correct register (8 t-states!)
 	pop	hl
 	jp	fmmout
 
@@ -6710,14 +6713,14 @@ pitmm3:	ld	b,0
 	jp	pitmm4
 
 
-;--- pitch bend fm-pac ---
+;--- pitch bend FMPAC ---
 
 pitpa:	dec	h
-	jr	nz,modpa	;modulatie pac
-	ld	l,(iy+14)	;pitch bend grootte
+	jr	nz,modpa	;modulation of FMPAC
+	ld	l,(iy+14)	;pitch bend size
 	ld	h,(iy+15)
 	ld	c,(iy+3)
-	ld	b,(iy+4)	;laatst gespeelde freq
+	ld	b,(iy+4)	;last played frequency
 	bit	7,h
 	jr	nz,pitpa2
 	add	hl,bc
@@ -6744,7 +6747,7 @@ pitpa2:	add	hl,bc
 pitpa3:	ld	b,0
 	jp	pitpa4
 
-;---- modulatie module ----
+;---- modulation module ----
 
 modmm:	ld	a,h
 	add	a,2
@@ -6763,12 +6766,12 @@ modmm3:	ld	(iy+6),a
 	inc	hl
 	ld	b,(hl)
 	ld	l,(iy+1)
-	ld	h,(iy+2)	;laatst gespeelde freq
+	ld	h,(iy+2)	;last played frequency
 	add	hl,bc
 	ld	b,0
 	jp	pitmm4
 
-;---- modulatie pac ----
+;---- modulation of FMPAC ----
 
 modpa:	ld	a,(de)
 	cp	2
@@ -6789,19 +6792,19 @@ modpa2:	ld	a,h
 	inc	hl
 	ld	b,(hl)
 	ld	l,(iy+3)
-	ld	h,(iy+4)	;laatst gespeelde freq
+	ld	h,(iy+4)	;last played frequency
 	add	hl,bc
 	ld	b,0
 	jp	pitpa4
 
 
 
-;**** stop muziek ****
+;**** stop music ****
 
 
 stpmus:
 	di
-	ld	hl,oldint	;zet oude interrupt weer neer
+	ld	hl,oldint	;put old interrupt back down
 	ld	de,0fd9fh
 	ld	bc,5
 	ldir
@@ -6812,7 +6815,7 @@ stpmus:
 	ld	de,chnwc1
 	ld	bc,10
 	ldir
-	call	hltms2	;zet alle kanalen uit
+	call	hltms2	;turn off all channels
 	di
 
 	ld	iy,laspl1
@@ -6828,14 +6831,14 @@ stpms2:	ld	(iy+6),0
 
 hltmus:
 	di
-	ld	hl,oldint	;zet oude interrupt weer neer
+	ld	hl,oldint	;put old interrupt back down
 	ld	de,0fd9fh
 	ld	bc,5
 	ldir
 hltms2:	ld	de,22
 	ld	iy,laspl1
 	ld	b,9
-hltmsl	call	msxuit	;zet alle kanalen uit
+hltmsl	call	msxuit	;turn off all channels
 	call	moduit
 	add	iy,de
 	djnz	hltmsl
@@ -6926,7 +6929,7 @@ fmmout:	jp	mm3out
 pacout:	jp	pc2out
 fpcout:	jp	pc3out
 
-;--- music module out met wachttijd ---
+;--- music module out with waiting time ---
 
 mm2out:	ex	af,af'
 	ld	a,c
@@ -6937,7 +6940,7 @@ mm2out:	ex	af,af'
 	ex	(sp),hl
 	ret
 
-;--- fm-pac out met wachttijd ---
+;--- FMPAC out with waiting time ---
 
 pc2out:	ex	af,af'
 	ld	a,c
@@ -6969,10 +6972,10 @@ pc3out:	ex	af,af'
 ;--- music module out turbo-r ---
 
 mmrout:	ex	af,af'
-	call	trbwt	;wachttijd voor turbo-r
+	call	trbwt	;waiting time for turbo-r
 	ld	a,c
 	out	(0c0h),a
-	in	a,(0e6h)	;teller opslaan
+	in	a,(0e6h)	;save counter
 	ld	(rtel),a
 	ex	af,af'
 	out	(0c1h),a
@@ -6981,16 +6984,16 @@ mmrout:	ex	af,af'
 ;--- fm-pac out turbo-r ---
 
 parout:	ex	af,af'
-	call	trbwt	;wachttijd voor turbo-r
+	call	trbwt	;waiting time for turbo-r
 	ld	a,c
 	out	(7ch),a
-	in	a,(0e6h)	;teller opslaan
+	in	a,(0e6h)	;save counter
 	ld	(rtel),a
 	ex	af,af'
 	out	(7dh),a
 	ret
 trbwt:	push	bc
-	ld	a,(rtel)	;wachttijd voor turbo-r
+	ld	a,(rtel)	;waiting time for turbo-r
 	ld	b,a
 trbwl:	in	a,(0e6h)
 	sub	b
@@ -7052,7 +7055,7 @@ subjmp:	push	hl
 	call	wiscol
 	call	getint
 	call	savscr
-	pop	af	;jump waarde
+	pop	af	;jump value
 	call	subs
 	call	resscr
 	call	makpat
@@ -7061,11 +7064,11 @@ subjmp:	push	hl
 	ret
 
 
-;--- instellen functietoetsen ---
+;--- set function keys ---
 
 setfkeys:	ld	hl,0f87fh
 	ld	c,F1
-	ld	b,10	;aantal toetsen
+	ld	b,10	;number of keys
 setfkeyslus:	push	bc
 	ld	(hl),c
 	inc	hl
@@ -7104,7 +7107,7 @@ z80:	ld	a,(02dh)
 	ELSE
 	ret	c
 	ENDIF
-	ld	a,0h	;zet lampje niet uit!
+	ld	a,0h	;do not turn off the light!
 	jp	0180h
 
 r800d:	ld	a,(02dh)
@@ -7145,45 +7148,45 @@ getint:	di
 	ret
 
 
-maind2:	MENU	44,eoctd	;"," edit oktaaf omlaag
-	MENU	".",eoctu         ;edit oktaaf omhoog
-	MENU	"-",eoctd         ;edit oktaaf omlaag
-	MENU	"+",eoctu         ;edit oktaaf omhoog
+maind2:	MENU	44,eoctd	;"," edit octave down
+	MENU	".",eoctu         ;edit octave up
+	MENU	"-",eoctd         ;edit octave down
+	MENU	"+",eoctu         ;edit octave up
 
 maindt:	MENU	RETURN,lasinp	;return
 	MENU	DEL,inpemp	;delete
-	MENU	CR,curri	;cursor rechts
-	MENU	CL,curlef	;cursor links
-	MENU	CU,curup	;cursor omhoog
-	MENU	CD,curdow	;cursor omlaag
-	MENU	TAB,curtab	;tab toets
+	MENU	CR,curri	;cursor right
+	MENU	CL,curlef	;cursor left
+	MENU	CU,curup	;cursor up
+	MENU	CD,curdow	;cursor down
+	MENU	TAB,curtab	;tab key
 	MENU	24,chip	;chip veranderen
-	MENU	HOME,mbhome	;naar pos 0
+	MENU	HOME,mbhome	;to position 0
 	MENU	SPACE,setpos	;set pattern on position
 	MENU	F1,play	;play song
 	MENU	F2,patpl	;play pattern
-	MENU	F3,samplr	;naar sampler
-	MENU	F4,voices	;naar voicemenu
-	MENU	F5,disk	;naar diskmenu
+	MENU	F3,samplr	;to sampler
+	MENU	F4,voices	;to voicemenu
+	MENU	F5,disk	;to diskmenu
 	MENU	F6,posedt	;position editor
-	MENU	F7,clrsng	;wissen song
+	MENU	F7,clrsng	;erase song
 	MENU	F8,drmset	;fm-drumsetmenu
-	MENU	F9,stereo	;stereo instellingen
-	MENU	F10,setrev	;detune instellingen
+	MENU	F9,stereo	;stereo settings
+	MENU	F10,setrev	;detune settings
 	MENU	"N"-64,edname     ;edit songname
-	MENU	"A"-64,addpos     ;zet pattern op 1e vrije positie
+	MENU	"A"-64,addpos     ;set pattern to 1st free position
 	MENU	"Z"-64,chghertz   ;change hertz mode
 	MENU	"O"-64,sweql      ;switch output indicator
 	MENU	"P"-64,coppat     ;copy pattern
 	MENU	"R"-64,ramdsk     ;ramdisk
-	MENU	"B"-64,begblk     ;markeer begin block
-	MENU	"E"-64,endblk     ;markeer einde block
-	MENU	"D"-64,remblk     ;verwijder blockmarks
-	MENU	"C"-64,echcop     ;copy channel binnen pattern
-	MENU	"F"-64,numchn     ;aantal msx-music kanalen
+	MENU	"B"-64,begblk     ;mark begin block
+	MENU	"E"-64,endblk     ;mark end block
+	MENU	"D"-64,remblk     ;remove blockmarks
+	MENU	"C"-64,echcop     ;copy channel within pattern
+	MENU	"F"-64,numchn     ;number of MSX-Music channels
 	MENU	"S"-64,scansw     ;scanning on/off
-	MENU	"T"-64,tempo      ;instellen tempo
-	MENU	"W"-64,chonof     ;kanaal aan/uit
+	MENU	"T"-64,tempo      ;setting tempo
+	MENU	"W"-64,chonof     ;channel on/off
 	MENU	"I"-64,info       ;song info
 
 	IF	PRIVE
@@ -7191,16 +7194,16 @@ maindt:	MENU	RETURN,lasinp	;return
 	MENU	"?",usertest      ;user test
 	ENDIF
 
-	MENU	"L"-64,chloop     ;instellen loop position
-	MENU	44,notdw2	;"," noot/oktaaf omlaag
-	MENU	".",notp2         ;noot/oktaaf omlaag
-	MENU	"-",notdow        ;noot omlaag
-	MENU	"+",notup         ;noot omhoog
-	MENU	"<",octdow        ;oktaaf omlaag
-	MENU	">",octup         ;oktaaf omhoog
+	MENU	"L"-64,chloop     ;set loop position
+	MENU	44,notdw2	;"," note/octave down
+	MENU	".",notp2         ;note/octave down
+	MENU	"-",notdow        ;note down
+	MENU	"+",notup         ;note up
+	MENU	"<",octdow        ;octave down
+	MENU	">",octup         ;octave up
 
 
-prodat:	db	"Q2W3ER5T6Y7U"       ;"toetsen"
+prodat:	db	"Q2W3ER5T6Y7U"       ;"keys"
 	db	"ZSXDCVGBHNJM"
 
 blddt1:	db	24,0feh,60,23,18,0feh,17,23,25
@@ -7337,12 +7340,12 @@ pb2dat:	db	4,3,0,72,1,0,7,0feh,15
 ph1dat:	db	5,2,6,006h,7,0f7h,15
 ph2dat:	db	5,2,6,001h,7,0f7h,14
 
-;psg adressen
+;psg adresses
 
 psgadr:	dw	pbddat,ps1dat,ps2dat,pb1dat,pb2dat,ph1dat,ph2dat
 psgvol:	db	0
 
-;frequenties voor samples
+;frequency for samples
 
 mmpdt1:	db	005h,022h,005h,06ah,005h,0bah,006h,012h,006h,073h,006h,0d3h,007h,03bh,007h,0abh
 	db	008h,01bh,008h,09ch,009h,024h,009h,0ach,00ah,03dh,00ah,0d5h,00bh,07dh,00ch,02dh
@@ -7390,27 +7393,27 @@ pafreq:	db	0adh,000h,0b7h,000h,0c2h,000h,0cdh,000h,0d9h,000h,0e6h,000h,0f4h,000h
 	db	0adh,00eh,0b7h,00eh,0c2h,00eh,0cdh,00eh,0d9h,00eh,0e6h,00eh,0f4h,00eh
 	db	003h,00fh,012h,00fh,022h,00fh,034h,00fh,046h,00fh
 
-;--- slimme datatabel als volgt opgebouwd: --
+;--- smart data table structured as follows: --
 
-;    - laatst gespeelde noot module		01
-;    - laatst gespeelde frequentie module	02
-;    - laatst gespeelde frequentue fm-pac	02
-;    - laatst gespeelde noot fm-pac		01
-;    - pitch bending aan/uit		01
-;    - frequentie register module		01
-;    - frequentie register fm-pac		01
-;    - start reverbs			01
-;    - laatst gekozen instrument module 	01
-;    - laatst gekozen instrument fm-pac 	01
-;    - instr/vol register fm-pac		01
-;    - vol register module		01
-;    - pitch bending grootte		02
-;    - eerstvolgende nootfreq module		02
-;    - eerstvolgende nootfreq fm-pac		02
-;    - huidige brightness msx-audio		01
-;    - huidige brightness msx-music		01
+;    - last played note of Music Module		01
+;    - last played frequency of Music Module	02
+;    - last played frequency of FMPAC		02
+;    - last played note of FMPAC		01
+;    - pitch bending on/off			01
+;    - frequency register of Music Module	01
+;    - frequency register of FMPAC		01
+;    - start reverbs				01
+;    - last selected instrument of Music Module	01
+;    - last selected instrument of FMPAC 	01
+;    - instrument/volume register of FMPAC	01
+;    - volume register of Music Module		01
+;    - pitch bending size			02
+;    - next note frequency of Music Module	02
+;    - next note frequency of FMPAC		02
+;    - current brightness of MSX-Audio		01
+;    - current brightness of MSX-Music		01
 ;				--
-;    Totaal:				22
+;    Total:					22
 
 laspl1:	db	0,0,0,0,0,0,0,0a0h,10h,0,0,0,030h,043h,0,0,0,0,0,0,0,0;ch1
 	db	0,0,0,0,0,0,0,0a1h,11h,0,0,0,031h,044h,0,0,0,0,0,0,0,0;ch2
@@ -7620,7 +7623,7 @@ psgcnt:	db	0
 psgpnt:	dw	0
 trsopslag:	db	0
 
-;	samples adressen
+;	samples adress
 
 smpadd:	dw	00000h,003ffh	;1
 	dw	00400h,007ffh	;2
@@ -7640,4 +7643,4 @@ smpadd:	dw	00000h,003ffh	;1
 einde:
 	end
 
-        
+        

@@ -1,3 +1,6 @@
+;
+; English comments are translated by KUMO
+;
 	org 0c400h-7
 	db 0feh
 	dw start
@@ -234,4 +237,4 @@ hwvdat:	db "Violin          ",1,0
 
 einde:	end
 
-             
+             

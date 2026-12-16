@@ -1,4 +1,7 @@
 *u+,q-
+;
+; English comments are translated by KUMO
+;
 
 	org 04000h-7
 	db 0feh
@@ -19,27 +22,27 @@ delete	equ 19
 seldsk	equ 14
 
 
-xpos	equ 08000h	;->in song maar 200 lang!
+xpos	equ 08000h	;->in song only 200 long!
 xleng	equ xpos+200	;->last position
 xuser1	equ xleng+1	;->usercode #1
-xmmvoc	equ xuser1+2	;->module instrumenten
-xmmsti	equ xmmvoc+16*9	;->instrumenten module
-xpasti	equ xmmsti+16	;->instrumenten/volumes pac
-xstpr	equ xpasti+32	;->stereo-instellingen
-xtempo	equ xstpr+10	;->begintempo
+xmmvoc	equ xuser1+2	;->Music Module instrument
+xmmsti	equ xmmvoc+16*9	;->instrument of Music Module
+xpasti	equ xmmsti+16	;->instrument/volumes of FMPAC
+xstpr	equ xpasti+32	;->stereo settings
+xtempo	equ xstpr+10	;->begin tempo
 xsust	equ xtempo+1	;->modulation depth
-xnaam	equ xsust+1	;->songnaam
-xchip	equ xnaam+40	;->voorkeurchip
-xbegvm	equ xchip+1	;->begininstrumenten module
-xbegvp	equ xbegvm+9	;->begininstrumenten pac
-xorgp1	equ xbegvp+9	;->data van softwarevoices pac
-xorgnr	equ xorgp1+6*8	;->nummers van software voices
-xsmpkt	equ xorgnr+6	;->samplekitnaam
-xdrblk	equ xsmpkt+8	;->drumblokken pac
-xdrvol	equ xdrblk+15	;->volumes drum pac
-xdrfrq	equ xdrvol+3	;->frequenties drum pac
-xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 op met andere codering)
-xrever	equ xuser2+2	;->reverb instellingen
+xnaam	equ xsust+1	;->song name
+xchip	equ xnaam+40	;->preferred chip
+xbegvm	equ xchip+1	;->begin instrument of Music Module
+xbegvp	equ xbegvm+9	;->begin instrument of FMPAC
+xorgp1	equ xbegvp+9	;->data of software voices FMPAC
+xorgnr	equ xorgp1+6*8	;->numbers of software voices
+xsmpkt	equ xorgnr+6	;->samplekit name
+xdrblk	equ xsmpkt+8	;->drum block of FMPAC
+xdrvol	equ xdrblk+15	;->volumes of drum of FMPAC
+xdrfrq	equ xdrvol+3	;->frequencies of drum of FMPAC
+xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 on with different coding)
+xrever	equ xuser2+2	;->reverb settings
 xloop	equ xrever+9	;->loop position
 xbegmd	equ 08240h
 
@@ -53,7 +56,7 @@ smknam	equ smpadr+56
 vcenr	equ smknam+8
 fkndat	equ vcenr+1
 keybdt	equ fkndat+1
-midint	equ keybdt+1	;0=musmod   1=turbo-r   2=vak
+midint	equ keybdt+1	;0=Music Module   1=turbo R   2=vak(FAC MIDl interface?)
 usrdat	equ midint+1
 us2dat	equ usrdat+2
 naudat	equ us2dat+2
@@ -97,7 +100,7 @@ exec:	jp	(hl)
 
 
 
-;**** disk menu voor samples ****
+;**** disk menu for samples ****
 
 disksm:	call	maksc3
 	call	moverr
@@ -184,7 +187,7 @@ lodsmp:	call	namsmp
 	rr	l
 	xor	a
 	rr	h
-	rr	l	;deel lengte door 4
+	rr	l	;divide length by 4
 	ld	(lengte),hl
 
 	push	hl
@@ -197,7 +200,7 @@ lodsmp:	call	namsmp
 	pop	de
 	push	de
 	rst	020h
-	jp	c,nofit	;sample te groot!
+	jp	c,nofit	;sample too large!
 
 lodsm2:	ld	hl,patltx
 	call	print
@@ -213,9 +216,9 @@ lodsm2:	ld	hl,patltx
 	jr	z,lodsmx
 
 	push	bc
-	call	lodprt	;lees sample
+	call	lodprt	;read sample
 	pop	bc
-	call	m2vsmp	;zet sample in audio
+	call	m2vsmp	;convert sample into audio
 
 lodsmx:	ld	de,(lengte)
 	ld	hl,(sadrbf)
@@ -250,9 +253,9 @@ lodsm5:	ld	hl,01fffh
 lodsm4:	push	bc
 	ld	bc,01000h
 	push	bc
-	call	lodprt	;lees sample
+	call	lodprt	;read sample
 	pop	bc
-	call	m2vsmp	;zet sample in audio
+	call	m2vsmp	;convert sample into audio
 	pop	hl
 	ld	bc,-01000h
 	add	hl,bc
@@ -265,7 +268,7 @@ lodsm4:	push	bc
 	ret
 
 
-;lees stukje sample
+;read piece of sample
 
 lodprt:	push	bc
 	ld	de,08000h
@@ -277,10 +280,10 @@ lodprt:	push	bc
 	add	hl,hl
 	ld	de,0da00h
 	ld	c,read
-	jp	bdos	;lees stukje file
+	jp	bdos	;read piece of file
 
 
-nofit:	ld	hl,nfittx	;sample past niet
+nofit:	ld	hl,nfittx	;sample does not fit
 	call	print
 nofitl:	call	getkey
 	res	5,a
@@ -292,7 +295,7 @@ nofitl:	call	getkey
 
 nofit1:	call	clrlin
 	jp	lodsm2
-nofit2:	pop	af	;gepushte lengte
+nofit2:	pop	af	;pushed length
 	call	clrlin
 	jp	lodsm3
 
@@ -382,9 +385,9 @@ savspx:	ld	de,0da00h
 savsp4:	push	bc
 	ld	bc,01000h
 	push	bc
-	call	g2tsmp	;haal sample uit audio
+	call	g2tsmp	;extract sample from audio
 	pop	bc
-	call	savprt	;schrijf sample
+	call	savprt	;write sample
 	pop	hl
 	ld	bc,-01000h
 	add	hl,bc
@@ -398,18 +401,18 @@ savsp4:	push	bc
 
 
 
-;schrijf stukje sample
+;write piece of sample
 
 savprt:	push	bc
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos	;dma adres = 8000
+	call	bdos	;dma adress = 8000
 	pop	hl
 	add	hl,hl
 	add	hl,hl
 	ld	de,0da00h
 	ld	c,write
-	jp	bdos	;schrijf stukje file
+	jp	bdos	;write piece of file
 
 
 
@@ -449,7 +452,7 @@ nospdl:	ld	hl,(0fb41h)
 
 
 
-;**** disk menu voor voices ****
+;**** disk menu for voices ****
 
 diskvc:	ld	a,(vcenr)
 	ld	(ownnr),a
@@ -782,7 +785,7 @@ novbdl:	ld	hl,(0fb41h)
 
 
 
-;**** disk menu voor songs/samplekits ****
+;**** disk menu for songs/samplekits ****
 
 disksn:	call	makscr
 	call	moverr
@@ -926,7 +929,7 @@ nofld:	ld	hl,(0fb41h)
 lodsng:	call	namsng
 	ld	de,0da00h
 	ld	c,open
-	call	bdos		 ;open de file
+	call	bdos		 ;open the file
 	jp	c,abcod2
 	or	a
 	jp	nz,fnferr
@@ -935,11 +938,11 @@ lodsng:	call	namsng
 	call	print
 
 	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
-	ld	hl,(0da00h+bleng-fcbsav)	   ;bestandslengte
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
+	ld	hl,(0da00h+bleng-fcbsav)	   ;file length
 	ld	(lengte),hl
 	ld	a,em1pag
 	out	(0feh),a
@@ -954,14 +957,14 @@ lodsng:	call	namsng
 	ld	de,0da00h
 	ld	hl,1
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 	ld	hl,(lengte)
 	dec	hl
 	ld	(lengte),hl
 
 	ld	de,08001h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8001
+	call	bdos		 ;dma adress = 8001
 
 	ld	a,(08000h)
 	cp	255
@@ -975,7 +978,7 @@ lodsng:	call	namsng
 lodsnx:	ld	de,0da00h
 	ld	hl,(lengte)
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 
 	ld	de,0da00h
 	ld	c,close
@@ -1056,10 +1059,10 @@ savsn5:	ld	de,0da00h
 	call	print
 
 	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
 	ld	a,(packin)
 	or	a
 	jr	z,savsnx
@@ -1070,16 +1073,16 @@ savsn5:	ld	de,0da00h
 	ld	de,0da00h
 	ld	hl,1
 	ld	c,write
-	call	bdos		 ;schrijf file
+	call	bdos		 ;write file
 
 savsnx:	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adreds = 8000
 
 	ld	de,0da00h
 	ld	hl,(lengte)
 	ld	c,write
-	call	bdos		 ;schrijf file
+	call	bdos		 ;write file
 	or	a
 	jp	nz,fwrerr		   ;file write error
 
@@ -1103,7 +1106,7 @@ fwrer2:	pop	hl
 fwrerr:	call	clrlin
 	ld	hl,fwrtxt
 	call	print
-	ld	de,0da00h		   ;sluit file weer
+	ld	de,0da00h		   ;close file again
 	ld	c,close
 	call	bdos
 	call	getkey
@@ -1318,7 +1321,7 @@ loddr2:	ld	hl,fcbsav+1
 	ldir
 	ld	de,0da00h
 	ld	c,open
-	call	bdos		 ;open de file
+	call	bdos		 ;open the file
 	jp	c,abcod3
 	or	a
 	jp	nz,fnferr
@@ -1328,11 +1331,11 @@ loddr2:	ld	hl,fcbsav+1
 	call	print
 
 	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
-	ld	hl,(0da00h+bleng-fcbsav)	   ;bestandslengte
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
+	ld	hl,(0da00h+bleng-fcbsav)	   ;file length
 	ld	(lengte),hl
 	ld	de,smpadr
 	ld	c,setdma
@@ -1344,22 +1347,22 @@ loddr2:	ld	hl,fcbsav+1
 
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,04000h
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 	call	movsmp
 
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,04000h
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 	call	movsmp
 
 	ld	de,0da00h
@@ -1423,7 +1426,7 @@ savdrm:	call	namdrm
 
 savdr2:	ld	de,0da00h
 	ld	c,create
-	call	bdos		 ;maak de file
+	call	bdos		 ;create the file
 	jp	c,abcod3
 	or	a
 	jp	nz,fcrer2
@@ -1433,14 +1436,14 @@ savdr2:	ld	de,0da00h
 	call	print
 
 	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
 
 	ld	de,smpadr
 	ld	c,setdma
-	call	bdos		 ;dma adres = smpadr
+	call	bdos		 ;dma adress = smpadr
 
 	ld	hl,56
 	ld	de,0da00h
@@ -1452,24 +1455,24 @@ savdr2:	ld	de,0da00h
 	call	getsmp
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,04000h
 	ld	c,write
-	call	bdos		 ;schrijf file
+	call	bdos		 ;write file
 	or	a
 	jp	nz,fwrer2
 
 	call	getsmp
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,04000h
 	ld	c,write
-	call	bdos		 ;schrijf file
+	call	bdos		 ;write file
 	or	a
 	jp	nz,fwrer2
 
@@ -1592,7 +1595,7 @@ nofdld:	ld	hl,(0fb41h)
 lodfsd:	call	namfsd
 	ld	de,0da00h
 	ld	c,open
-	call	bdos		 ;open de file
+	call	bdos		 ;open the file
 	jp	c,abcod2
 	or	a
 	jp	nz,fnferr
@@ -1609,7 +1612,7 @@ lodfsd:	call	namfsd
 	ld	(0da00h+1+10),a		;sm2
 	ld	de,0da00h
 	ld	c,open
-	call	bdos		 ;open de file
+	call	bdos		 ;open the file
 	jp	c,abcod2
 	or	a
 	jp	nz,fnferr
@@ -1617,7 +1620,7 @@ lodfsd:	call	namfsd
 	call	movsmp
 	call	clrlin
 	call	stpdrv
-	ld	hl,smpadd	;zet 4kB sample adressen zoals FST
+	ld	hl,smpadd	;convert 4kB sample addresses like FST
 	ld	de,smpadr
 	ld	bc,56
 	ldir
@@ -1625,27 +1628,27 @@ lodfsd:	call	namfsd
 
 
 lodfd2:	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,7
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,16384
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 
 	ld	de,0da00h
 	ld	c,close
@@ -1683,7 +1686,7 @@ noffld:	ld	hl,(0fb41h)
 lodfst:	call	namfst
 	ld	de,0da00h
 	ld	c,open
-	call	bdos		 ;open de file
+	call	bdos		 ;open the file
 	jp	c,abcod2
 	or	a
 	jp	nz,fnferr
@@ -1692,30 +1695,30 @@ lodfst:	call	namfst
 	call	print
 
 	ld	hl,1
-	ld	(0da00h+groot-fcbsav),hl	   ;blokgrootte = 1
+	ld	(0da00h+groot-fcbsav),hl	   ;block size = 1
 	dec	hl
 	ld	(0da00h+blok-fcbsav),hl
-	ld	(0da00h+blok-fcbsav+2),hl	   ;bloknummer = 0
+	ld	(0da00h+blok-fcbsav+2),hl	   ;block number = 0
 	ld	a,em1pag
 	out	(0feh),a
 
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,7
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 
 	ld	de,08000h
 	ld	c,setdma
-	call	bdos		 ;dma adres = 8000
+	call	bdos		 ;dma adress = 8000
 
 	ld	de,0da00h
 	ld	hl,16384
 	ld	c,read
-	call	bdos		 ;lees file
+	call	bdos		 ;read file
 
 	ld	de,0da00h
 	ld	c,close
@@ -1727,7 +1730,7 @@ lodfst:	call	namfst
 	ld	(loaded),a
 
 
-;*************************** instrumenten musicmodule **********************
+;*************************** instrument of Music Module **********************
 
 sttomb:	push	af
 	push	bc
@@ -1748,7 +1751,7 @@ begin:	ld	hl,omztxt
 	call	print
 	call	sndbk
 	ld	de,tmpstr
-	ld	hl,0bf00h	;instrumenten
+	ld	hl,0bf00h	;instruments
 	ld	bc,99
 	ldir
 	call	moonbk
@@ -1785,11 +1788,11 @@ po3:	ld	a,(hl)
 	djnz	po2
 	call	mvbprt
 
-;**************************** instrument op kanaal ***********************
+;**************************** instrument of channel ***********************
 
 inskan:	call	sndbk
 	ld	de,tmpstr
-	ld	hl,0bf63h	;instrumenten nummers
+	ld	hl,0bf63h	;instrument numbers
 	ld	bc,9
 	ldir
 	call	moonbk
@@ -1822,10 +1825,10 @@ ownret:	ld	(de),a
 	djnz	lus4
 	ld	b,7
 	ld	a,1
-loop1:	ld	(de),a	;rest volmaken
+loop1:	ld	(de),a	;complete rest
 	inc	de
 	djnz	loop1
-	ld	hl,xbegvm	;start instrumenten
+	ld	hl,xbegvm	;start instrument
 	ld	b,9
 	xor	a
 lus1:	inc	a
@@ -1849,7 +1852,7 @@ ownins:	ld	a,(kanaal)
 	ld	(owndat),a
 	ld	b,176
 	sub	b
-	ld	hl,ownvdt+16	;own voice in voice bank zetten
+	ld	hl,ownvdt+16	;put own voice in voice bank
 	ld	c,25
 	call	berhl
 	ex	de,hl
@@ -1900,11 +1903,11 @@ insdat:	db	92,93,94,95,101,255,255,255,97,103,104,255,22,23,105
 
 owndat:	db	175
 
-;****************************** original pac ************************
+;****************************** original FMPAC ************************
 
 verder:	call	sndbk
 	ld	de,tmpstr
-	ld	hl,0bf6ch	;original pac
+	ld	hl,0bf6ch	;original FMPAC
 	ld	bc,8
 	ldir
 	call	moonbk
@@ -1918,7 +1921,7 @@ loop2:	push	bc
 	djnz	loop2
 	call	mvbprt
 
-;************************* instrumentnummers pac **********************
+;************************* instrument numbers pf FMPAC **********************
 
 	call	sndbk
 	ld	de,tmpstr
@@ -1931,7 +1934,7 @@ loop2:	push	bc
 	ld	b,6
 tiet1:	push	bc
 	ld	a,(hl)
-	and	0f0h	;voice nummer
+	and	0f0h	;voice number
 	jp	z,origi	;original
 	rra
 	rra
@@ -1947,7 +1950,7 @@ retori:	inc  de
 	pop  bc
 	djnz tiet1
 
-	ld   b,10	;rest invullen
+	ld   b,10	;fill in remainder
 loop5:	ld   a,1
 	ld   (de),a
 	xor  a
@@ -1956,7 +1959,7 @@ loop5:	ld   a,1
 	inc  de
 	djnz loop5
 	xor  a
-	ld   b,6	;begin instrumenten
+	ld   b,6	;begin instrument
 	ld   de,xbegvp
 loop6:	inc  a
 	ld   (de),a
@@ -2049,7 +2052,7 @@ basup2:	push	af
 	jp	endori
 
 
-;********** zet drum frequenties en volumes *********
+;********** convert drum frequencies and volumess *********
 
 stfrq:	ld   hl,drvol
 	ld   de,xdrvol
@@ -2062,7 +2065,7 @@ drfrq:	db 020h,005h,050h,005h,0c0h,001h
 	db 020h,050h,035h,005h,0c0h,001h
 	db 020h,005h,050h,005h,0c0h,001h
 
-;******************** naam ************************
+;******************** name ************************
 
 naam:	call	sndbk
 	ld	a,(0bf8ch)
@@ -2113,7 +2116,7 @@ drnaam:	call	sndbk
 	ld	(xtempo),a
 	call	mvbprt
 
-;************************ aantal tracks *********************
+;************************ number of tracks *********************
 
 	ld	hl,xpos
 	ld	b,xleng-xpos
@@ -2131,10 +2134,10 @@ loop9:	ld	(hl),a
 	ld	(maxpat),a
 	call	mvbprt
 
-;***************** fm drum instellingen ********************
+;***************** fm drum settings ********************
 
 	call	sndbk
-	ld	a,(0bf8ch)	;versie nummer
+	ld	a,(0bf8ch)	;version number
 	ld	c,a
 	call	moonbk
 	ld	a,c
@@ -2167,7 +2170,7 @@ loopa:	ld	(hl),a
 	ld	(hl),a
 	call	mvbprt
 
-;****************** stereo instellingen + org. nummer *********************
+;****************** stereo settings + org. nummer *********************
 
 	ld	a,3
 	ld	hl,xstpr
@@ -2222,14 +2225,14 @@ nooff:	inc	hl
 	ld	de,0000ch
 l3:	ld	a,(hl)
 	cp	0
-	jr	z,nodrm	;geen drum aanwezig
+	jr	z,nodrm	;no drum available
 	and	00fh
-	ld	b,a	;musmod drum
+	ld	b,a	;Music Module drum
 	sla	a
 	sla	a
 	sla	a
 	sla	a
-	ld	c,a	;fmpac drum
+	ld	c,a	;FMPAC drum
 	push	hl
 	dec	hl
 	dec	hl
@@ -2237,7 +2240,7 @@ l3:	ld	a,(hl)
 	and	a
 	pop	hl
 	ld	a,c
-	jr	z,nofreq	;geen frequentie -> geen musmod drum
+	jr	z,nofreq	;no frequency -> no Music Module drum
 	or	b
 	ld	(hl),a
 	jr	nodrm1
@@ -2265,9 +2268,9 @@ nodrm1:	add	hl,de
 drum2:	ld	hl,0800bh
 	ld	de,0000ch
 drm3:	push	hl
-	ld	a,(hl)	;drumnummer
+	ld	a,(hl)	;drum number
 	and	00fh
-	jr	nz,chkvol	;musmod drum <> 0
+	jr	nz,chkvol	;Music Module drum <> 0
 	dec	hl
 	ld	(hl),0	;volume = 0
 
@@ -2298,7 +2301,7 @@ nofrq:	dec	hl
 	jp	chkvo2
 
 ;******************************************
-;* file beveiliging sountracker pro files *
+;* file security sountracker pro files *
 ;******************************************
 
 pro:	ld	hl,08000h
@@ -2314,7 +2317,7 @@ chtr2:	ld	a,(hl)
 	jp	drum2
 
 
-;****************** overzetten muziekstuk ****************************
+;****************** transferring track ****************************
 
 lvol:	defb	0
 lfreq:	defb	0
@@ -2382,9 +2385,9 @@ chknxt:	pop	hl
 	jr	nz,nxtdub
 	call	mvbprt
 
-;****  kijken of sample 15 in gebruik is *******
+;****  see if sample 15 is in use *******
 ;
-;**  zo ja!  dan wordt smp15 gezet **
+;**  if so! then smp15 is set **
 
 
 chksmp:	xor	a
@@ -2392,7 +2395,7 @@ chksmp:	xor	a
 	ld	hl,0800bh
 	ld	de,0000ch
 smpnxt:	ld	a,(hl)
-	and	000001111b	;afzonderen music module drum
+	and	000001111b	;separate music module drum
 	cp	15
 	jr	z,set15
 nxtsmp:	add	hl,de
@@ -2427,7 +2430,7 @@ check:	inc	a
 	dec	a
 	call	setpat	;set pattern number
 nxttrk:	ld	a,(track1)
-	call	shtrk	;set begingeheugenplaats van track nr
+	call	shtrk	;set start memory location of track number
 	ld	d,h
 	ld	e,l
 	ld	a,(maxpat)
@@ -2443,13 +2446,13 @@ ls2:	push	bc
 	ld	b,a
 	ld	a,(de)
 	cp	b
-	jr	nz,notsme	;verschillende tracks
+	jr	nz,notsme	;different tracks
 	pop	bc
 	inc	hl
 	inc	de
 	djnz	ls2
 	ld	a,(trcknr)
-	call	setpat	;patterns gelijk
+	call	setpat	;patterns alike
 	jr	notsm1
 
 notsme:	pop	bc
@@ -2484,7 +2487,7 @@ verhog:	ld	a,(maxpat)
 	ld	hl,dubdat-1
 	add	hl,bc
 	ld	a,(hl)
-	cp	0	;is track data nog leeg
+	cp	0	;track data is still empty
 	jr	nz,verhog
 	call	mvbprt
 	ld	a,(track1)
@@ -2552,13 +2555,13 @@ nodata:	ld	(de),a
 	inc	hl
 	djnz	loope
 	ld	a,(hl)
-	ld	(de),a	;frequentie
+	ld	(de),a	;frequency
 	inc	hl
 	inc	de
 	ld	a,(hl)
 	cp	1
 	jr	z,nodel	;i.v.m. sample off
-	srl	a	;delen door 2
+	srl	a	;divide by 2
 nodel:	ld	(de),a	;volume
 	inc	hl
 	inc	de
@@ -2566,9 +2569,9 @@ nodel:	ld	(de),a	;volume
 	rrc	a
 	rrc	a
 	rrc	a
-	rrc	a	;wissel drums
+	rrc	a	;switch drums
 	ld	(de),a
-nofm:	inc	de	;cmd kanaal
+nofm:	inc	de	;cmd channel
 	ld	a,(cmd)
 	ld	(de),a
 	xor	a
@@ -2609,7 +2612,7 @@ copy:	ld	a,(trcknr)
 	ld	b,a
 	ld	a,(hl)
 	cp	b
-	jr	nc,copy1	;track nog niet gecopieerd
+	jr	nc,copy1	;track not yet copied
 	ld	a,(trcknr)
 	inc	a
 	ld	(trcknr),a
@@ -2906,7 +2909,7 @@ smp15:	defb	0
 kanaal:	db	0
 pitbyt:	db	0
 
-;*** zoek juiste naam op uit vram ***
+;*** look up correct name from VRAM ***
 
 
 namfsd:	call	namsna
@@ -3047,7 +3050,7 @@ shwvce:	ld	hl,vceext
 shwvcb:	ld	hl,vcbext
 	jp	shwdir
 
-enddis:	pop	af    ;stack leeg
+enddis:	pop	af    ;stack empty
 	ret
 
 
@@ -3132,7 +3135,7 @@ shwdir:	ld	(0fb41h),sp
 	ld	de,fcb+9
 	ld	bc,3
 	ldir
-shwdr4:	ld	hl,fcb	 ;zet dirzoek naam
+shwdr4:	ld	hl,fcb	 ;put your search name
 	ld	de,0da00h
 	ld	bc,37
 	ldir
@@ -3214,7 +3217,7 @@ prdir2:	push	bc
 	djnz	prdir1
 	ret
 
-makscr:	ld	hl,0		;bouw beeld op
+makscr:	ld	hl,0		;build up image
 	call	setwrt
 	ld	hl,blddt1
 	call	decrc
@@ -3223,7 +3226,7 @@ maksc4:	call	prtdrv
 	ei
 	ret
 
-maksc2:	ld	hl,0	;bouw beeld op voor voices
+maksc2:	ld	hl,0	;build up image for voices
 	call	setwrt
 	ld	hl,blddt2
 	call	decrc
@@ -3239,7 +3242,7 @@ maksc5:	add	a,a
 	otir
 	jr	maksc4
 
-maksc3:	ld	hl,0	;bouw beeld op voor samples
+maksc3:	ld	hl,0	;build up image for voices
 	call	setwrt
 	ld	hl,blddt4
 	call	decrc
@@ -3254,7 +3257,7 @@ clrlin:	ld	hl,emptxt
 	jp	print
 
 
-;*** kijk of own voices zijn gebruikt ***
+;*** see if own voices have been used ***
 
 chkown:
 ;-- fm-pac test
@@ -3272,7 +3275,7 @@ chkwl2:	push	bc
 
 chkow5:	push	hl
 	push	af
-	ld	a,7	;kopieer own voicedata
+	ld	a,7	;copy own voicedata
 	sub	b
 	ld	b,a
 	ld	hl,xorgp1-8
@@ -3281,14 +3284,14 @@ chkow6:	add	hl,de
 	djnz	chkow6
 	pop	af
 	sub	176
-	ld	b,a	;bron-adres berekend
+	ld	b,a	;source address calculated
 
 	push	hl
 	ld	hl,ownvdt-25+16
 	ld	de,25
 chkow7:	add	hl,de
 	djnz	chkow7
-	ex	de,hl	;bestemmings-adres berekend
+	ex	de,hl	;destination address calculated
 	pop	hl
 	push	hl	;ix=hl
 	pop	ix
@@ -3312,7 +3315,7 @@ chkow7:	add	hl,de
 	pop	hl
 	ret
 
-;-- muziek module test
+;-- Music Module test
 
 chkowm:	ld	b,16
 	ld	hl,xmmsti
@@ -3327,7 +3330,7 @@ chkowl:	push	bc
 
 chkow2:	push	hl
 	push	af
-	ld	a,17	   ;kopieer own voicedata
+	ld	a,17	   ;copy own voicedata
 	sub	b
 	ld	b,a
 	ld	hl,xmmvoc-9
@@ -3351,10 +3354,10 @@ chkow4:	add	hl,de
 	ret
 
 
-;*** decrunch en print in beeld ***
+;*** decrunch and print in picture ***
 
 decrc:
-drclus:	ld	a,(hl)				 ;lees data op hl
+drclus:	ld	a,(hl)				 ;read data of hl
 	cp	0feh
 	jr	z,drc2
 	or	a
@@ -3364,7 +3367,7 @@ drclus:	ld	a,(hl)				 ;lees data op hl
 	jr	drclus
 
 drc2:	inc	hl
-	ld	a,(hl)			   ;aantal *
+	ld	a,(hl)			   ;number *
 	ld	b,a
 	inc	hl
 	ld	a,(hl)
@@ -3424,7 +3427,7 @@ prtdrv:	ld	hl,13*80+70
 	out	(c),a
 	ret
 
-;**** print text op command line ****
+;**** print text of command line ****
 
 print:	push	hl
 	ld	hl,22*80+2
@@ -3433,7 +3436,7 @@ print:	push	hl
 	jp	decrc
 
 
-;*** verplaat error routines ***
+;*** move error routines ***
 
 
 moverr:	ld	a,0c3h
@@ -3461,7 +3464,7 @@ crunch:	call	r800d
 	ld	hl,patctx
 	call	print
 
-	ld	hl,08000h+200	;zet settings neer
+	ld	hl,08000h+200	;drop settings
 	ld	de,08000h
 	ld	bc,376
 crunl1:	call	wrtdat
@@ -3472,7 +3475,7 @@ crunl1:	call	wrtdat
 	or	c
 	jr	nz,crunl1
 
-	ld	a,(08000h)	;last position,verplaats pat/pos data
+	ld	a,(08000h)	;last position, move pat/pos data
 	inc	a
 	ld	b,a
 
@@ -3494,7 +3497,7 @@ crunl2:	call	wrtdat
 	ld	a,sngpag
 	out	(0feh),a
 
-	pop	bc	;zoek hoogste gebruikte pattern
+	pop	bc	;search highest used pattern
 	ld	e,1
 	ld	hl,08000h
 crunl3:	ld	a,(hl)
@@ -3520,7 +3523,7 @@ crunlx:	push	ix
 	ld	a,sngpag
 	out	(0feh),a
 
-	ld	b,e	;aantal patterns
+	ld	b,e	;number of patterns
 	ex	de,hl
 	ld	hl,08240h
 	ld	a,242
@@ -3533,7 +3536,7 @@ crunl5:	push	bc
 
 	push	de
 	res	7,d
-	ld	(ix+0),e	;pattern adres
+	ld	(ix+0),e	;pattern adress
 	ld	(ix+1),d
 	pop	de
 	ld	a,sngpag
@@ -3554,10 +3557,10 @@ crunl5:	push	bc
 	call	z80
 	ret
 
-crunlc:	ld	b,16	;aantal steps per pattern
+crunlc:	ld	b,16	;number of steps per pattern
 crunl6:	push	bc
 	ld	b,13
-crunl7:	push	bc	;aantal bytes per step
+crunl7:	push	bc	;number of bytes per step
 	ld	a,(hl)
 	or	a
 	jr	nz,crunl8
@@ -3642,9 +3645,9 @@ mecrc:	call	r800d
 	call	resall
 
 
-	ld	hl,08000h	;zet settings neer
+	ld	hl,08000h	;drop settings
 	ld	de,08000h+200
-	ld	bc,376	;aantal bytes v. settings
+	ld	bc,376	;number of bytes v. settings
 mecrl1:	call	wrtdt3
 	inc	hl
 	inc	de
@@ -3656,7 +3659,7 @@ mecrl1:	call	wrtdt3
 	ld	a,em1pag
 	out	(0feh),a
 
-	ld	a,(08000h)	;last position,verplaats pat/pos data
+	ld	a,(08000h)	;last position, move pat/pos data
 	inc	a
 	ld	b,a
 
@@ -3675,7 +3678,7 @@ mecrl2:	call	wrtdt3
 	push	hl
 	pop	ix
 
-	pop	bc	;zoek hoogste gebruikte pattern
+	pop	bc	;search highest used pattern
 	ld	e,1
 	ld	hl,08000h
 mecrl3:	ld	a,(hl)
@@ -3695,7 +3698,7 @@ mecrl4:	inc	hl
 mecrlx:	push	ix
 	pop	hl
 	add	hl,de
-	add	hl,de	;sla pattern adressen over
+	add	hl,de	;skip pattern addresses
 
 	ld	a,em1pag
 	out	(0feh),a
@@ -3728,7 +3731,7 @@ mecrl8:	xor	a
 	jr	mecrl9
 
 
-;**** wis files in beeld ****
+;**** delete files from view ****
 
 
 clrfil:	ld	hl,80
@@ -3748,7 +3751,7 @@ clrfi2:	push	bc
 
 
 ;*******************************
-;*  set samples in audio-ram   *
+;*  set samples in audio RAM   *
 ;*******************************
 
 sampdt:	db	1
@@ -3833,9 +3836,9 @@ sampd5:	db	004h,078h,004h,080h,007h,001h,007h,020h,008h,000h,009h
 
 
 
-;*********************************
-;*  haal samples uit audio-ram   *
-;*********************************
+;**********************************
+;* extract samples from audio ram *
+;**********************************
 
 getsmp:	ld	a,(sampdt)
 	xor	1
@@ -3980,9 +3983,9 @@ s2mpd4: db 004h,078h,007h,001h,007h,020h,008h,000h,010h,0f0h
 
 
 
-;*********************************
-;*  haal samples uit audio-ram   *
-;*********************************
+;**********************************
+;* extract samples from audio ram *
+;**********************************
 
 g2tsmp:	push	bc
 	pop	hl
@@ -4041,7 +4044,7 @@ g2tsm4:	nop
 	ret
 
 
-;*** loop door files heen ***
+;*** walk through files ***
 
 
 curwlk:	call	wiscl3
@@ -4099,7 +4102,7 @@ curw2l:	call	getkey
 	jr	nc,curw2l
 	ret
 
-curwk3:	pop	af	;ret adres weg
+curwk3:	pop	af	;ret address away
 	ld	hl,(relsav)
 	jp	(hl)
 
@@ -4483,4 +4486,4 @@ einde:	end
 
 
 
-                                                                                                               
+                                                                                                               

@@ -1,32 +1,35 @@
 *u+,q-
+;
+; English comments are translated by KUMO
+;
 	org 04000h-7
 	db 0feh
 	dw start+04000h
 	dw einde+04000h
 	dw start+04000h
 
-xpos	equ 08000h	;->in song maar 200 lang!
+xpos	equ 08000h	;->in song only 200 long!
 xleng	equ xpos+200	;->last position
 xuser1	equ xleng+1	;->usercode #1
-xmmvoc	equ xuser1+2	;->module instrumenten
-xmmsti	equ xmmvoc+16*9	;->instrumenten module
-xpasti	equ xmmsti+16	;->instrumenten/volumes pac
-xstpr	equ xpasti+32	;->stereo-instellingen
-xtempo	equ xstpr+10	;->begintempo
+xmmvoc	equ xuser1+2	;->Music Module instrument
+xmmsti	equ xmmvoc+16*9	;->instrument of Music Module
+xpasti	equ xmmsti+16	;->instrument/volumes of FMPAC
+xstpr	equ xpasti+32	;->stereo settings
+xtempo	equ xstpr+10	;->begin tempo
 xsust	equ xtempo+1	;->modulation depth
-xnaam	equ xsust+1	;->songnaam
-xchip	equ xnaam+40	;->voorkeurchip
-xbegvm	equ xchip+1	;->begininstrumenten module
-xbegvp	equ xbegvm+9	;->begininstrumenten pac
-xorgp1	equ xbegvp+9	;->data van softwarevoices pac
-xorgnr	equ xorgp1+6*8	;->nummers van software voices
-xsmpkt	equ xorgnr+6	;->samplekitnaam
-xdrblk	equ xsmpkt+8	;->drumblokken pac
-xdrvol	equ xdrblk+15	;->volumes drum pac
-xdrfrq	equ xdrvol+3	;->frequenties drum pac
+xnaam	equ xsust+1	;->song name
+xchip	equ xnaam+40	;->preferred chip
+xbegvm	equ xchip+1	;->begin instrument of Music Module
+xbegvp	equ xbegvm+9	;->begin instrument of FMPAC
+xorgp1	equ xbegvp+9	;->data of software voices FMPAC
+xorgnr	equ xorgp1+6*8	;->numbers of software voices
+xsmpkt	equ xorgnr+6	;->samplekit name
+xdrblk	equ xsmpkt+8	;->drum block of FMPAC
+xdrvol	equ xdrblk+15	;->volumes of drum of FMPAC
+xdrfrq	equ xdrvol+3	;->frequencies of drum of FMPAC
 xfmdrm	equ xdrfrq
-xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 op met andere codering)
-xrever	equ xuser2+2	;->reverb instellingen
+xuser2	equ xdrfrq+3*6	;->usercode#2 (=1 on with different coding)
+xrever	equ xuser2+2	;->reverb settings
 xloop	equ xrever+9	;->loop position
 
 xbegmd	equ 08240h
@@ -40,7 +43,7 @@ smknam	equ smpadr+56
 vcenr	equ smknam+8
 fkndat	equ vcenr+1
 keybdt	equ fkndat+1
-midint	equ keybdt+1	;0=musmod   1=turbo-r   2=vak
+midint	equ keybdt+1	;0=Music Module   1=turbo R   2=vak(FAC MIDl interface?)
 
 sngpag	equ	1
 edtpag	equ	2
@@ -112,7 +115,7 @@ voice:	call	savscr
 	call	mmout
 	call	menblk
 
-;**** hoofmenu ****
+;**** main menu ****
 
 main:	ld	ix,maind
 	call	keyhn2
@@ -129,7 +132,7 @@ maind:	db	30
 	db	0
 
 endvc2:	pop	af
-endvoc:	pop	af	;ret adres
+endvoc:	pop	af	;ret adress
 	ret
 
 curup:	ld	a,(blkdt2)
@@ -283,13 +286,13 @@ decls2:	pop	af
 	ld	(aankar),a
 	jp	decls2
 
-decvrv:	xor	a	;controlegetal voor print
+decvrv:	xor	a	;check digit for print
 	ld	(bc),a
 	ret
 
 decasc:	xor	a
 	rld
-	add	a,030h	  ;zet om in ascii
+	add	a,030h	  ;converts to ascii
 	ld	(bc),a
 	inc	bc
 	ret
@@ -455,7 +458,7 @@ callsd:	db	24
 	dw	calesc
 	db	0
 
-calesc:	pop	af	;geen stackvervuiling
+calesc:	pop	af	;no stack pollution
 cales2:	pop	af
 	ld	(ownnr),a
 	xor	a
@@ -495,13 +498,13 @@ chsvcl:	add	hl,de
 
 
 
-calup:	ld	a,(ownnr)	;balk omhoog
+calup:	ld	a,(ownnr)	;balk up
 	dec	a
 	ret	z
 	ld	(ownnr),a
 	jp	calls2
 
-caldow:	ld	a,(ownnr)	;balk omlaag
+caldow:	ld	a,(ownnr)	;balk down
 	cp	16
 	ret	z
 	inc	a
@@ -510,7 +513,7 @@ caldow:	ld	a,(ownnr)	;balk omlaag
 
 callef:	call	ctrl
 	ret	nz
-	ld	a,(ownn2)	;balk 'links'
+	ld	a,(ownn2)	;balk 'left'
 	dec	a
 	ret	z
 	ld	(ownn2),a
@@ -518,20 +521,20 @@ callef:	call	ctrl
 
 calri:	call	ctrl
 	ret	nz
-	ld	a,(ownn2)	;balk 'rechts'
+	ld	a,(ownn2)	;balk 'right'
 	cp	12
 	ret	z
 	inc	a
 	ld	(ownn2),a
 	jp	calls3
 
-ownup:	ld	a,(ownnr)	;balk omhoog
+ownup:	ld	a,(ownnr)	;balk up
 	dec	a
 	ret	z
 	ld	(ownnr),a
 	jp	mkvls2
 
-owndow:	ld	a,(ownnr)	;balk omlaag
+owndow:	ld	a,(ownnr)	;balk down
 	cp	16
 	ret	z
 	inc	a
@@ -565,7 +568,7 @@ prtow2:	push	bc
 	djnz	prtow2
 	ret
 
-ownblk:	call	wiscol	 ;zet balk op juiste plek neer
+ownblk:	call	wiscol	 ;put the beam in the right place
 	ld	a,(ownnr)
 	ld	b,a
 	ld	hl,0800h+4*10
@@ -583,7 +586,7 @@ prtfn2:	ld	hl,prtfdt
 	call	bepowb
 	jr	prtfn3
 
-prtfun:	ld	hl,prtfdt	  ;print alle registers/functies
+prtfun:	ld	hl,prtfdt	  ;print all registers/functions
 	ld	(prtfd2),hl
 	call	bepowa
 prtfn3:	ex	de,hl
@@ -721,7 +724,7 @@ bepow4:	add	hl,de
 	ret
 
 
-edtfun:	call	bepowa	  ;edit registers/functies
+edtfun:	call	bepowa	  ;edit registers/functions
 	ld	de,ownbuf
 	ld	bc,9
 	ldir
@@ -761,7 +764,7 @@ edtlsd:	db	24
 	dw	endedt
 	db	0
 
-endedt:	pop	af	;call edtlus weg
+endedt:	pop	af	;call edtlus away
 	jp	mkvls2
 
 vocdis:	ld	a,(ownnr)
@@ -852,7 +855,7 @@ edtbl2:	add	hl,de
 	ret
 
 
-edtcsl:	ld	b,16	;ctrl+links
+edtcsl:	ld	b,16	;ctrl+left
 	ld	hl,edtcdt-2
 edtcs4:	ld	a,(edtyco)
 edtcs3:	dec	a
@@ -860,12 +863,12 @@ edtcs3:	dec	a
 	djnz	edtcs3
 	jp	edtblk
 
-edtcsr:	ld	b,16	;ctrl+rechts
+edtcsr:	ld	b,16	;ctrl+right
 	ld	hl,edtcd2-2
 	jr	edtcs4
 
 edtcs2:	ld	a,(edtyco)
-	add	a,a	;zoek juiste sprong-adres
+	add	a,a	;find correct jump address
 	ld	e,a
 	ld	d,0
 	add	hl,de
@@ -895,25 +898,25 @@ audil2:	ld	a,(audit)
 	call	praudi
 	jp	setens
 
-ksrlef:	call	ksrle3	      ;key scale rate links
+ksrlef:	call	ksrle3	      ;key scale rate left
 	xor	010000b
 ksrle2:	ld	(hl),a
 	call	prtfun
 	jp	setens
 
-egtlef:	call	ksrle3	;eq-type links
+egtlef:	call	ksrle3	;eq-type left
 	xor	0100000b
 	jr	ksrle2
 
-viblef:	call	ksrle3	;vibration links
+viblef:	call	ksrle3	;vibration left
 	xor	01000000b
 	jr	ksrle2
 
-amplef:	call	ksrle3	;am-links
+amplef:	call	ksrle3	;am-left
 	xor	010000000b
 	jr	ksrle2
 
-mullef:	call	ksrle3	;multi sample wave links
+mullef:	call	ksrle3	;multi sample wave left
 mulle3:	push	af
 	and	011110000b
 	ld	b,a
@@ -926,7 +929,7 @@ mulle3:	push	af
 mulle2:	add	a,b
 	jp	ksrle2
 
-mulri:	call	ksrle3	;multi sample wave rechts
+mulri:	call	ksrle3	;multi sample wave right
 mulri2:	push	af
 	and	011110000b
 	ld	b,a
@@ -938,25 +941,25 @@ mulri2:	push	af
 	xor	a
 	jr	mulle2
 
-declef:	call	ksrle4	;decay rate links
+declef:	call	ksrle4	;decay rate left
 	jr	mulle3
 
-decri:	call	ksrle4	;decay rate rechts
+decri:	call	ksrle4	;decay rate right
 	jr	mulri2
 
-rellef:	call	ksrle5	;release rate links
+rellef:	call	ksrle5	;release rate left
 	jr	mulle3
 
-relri:	call	ksrle5	;release rate rechts
+relri:	call	ksrle5	;release rate right
 	jr	mulri2
 
-suslef:	call	ksrle5	;sustain mode links
+suslef:	call	ksrle5	;sustain mode left
 	jr	attle3
 
-susri:	call	ksrle5	;sustain mdoe rechts
+susri:	call	ksrle5	;sustain mode right
 	jr	attri3
 
-attlef:	call	ksrle4	;attack rate links
+attlef:	call	ksrle4	;attack rate left
 attle3:	push	af
 	and	01111b
 	ld	b,a
@@ -977,7 +980,7 @@ attle2:	rlca
 	add	a,b
 	jp	ksrle2
 
-attri:	call	ksrle4	;attack rate rechts
+attri:	call	ksrle4	;attack rate right
 attri3:	push	af
 	and	00001111b
 	ld	b,a
@@ -993,7 +996,7 @@ attri3:	push	af
 	xor	a
 	jr	attle2
 
-totlef:	call	ksrle7	;total level links
+totlef:	call	ksrle7	;total level left
 totle3:	push	af
 	and	011000000b
 	ld	b,a
@@ -1006,7 +1009,7 @@ totle3:	push	af
 totle2:	add	a,b
 	jp	ksrle2
 
-totri:	call	ksrle7	;total level rechts
+totri:	call	ksrle7	;total level right
 totri3:	push	af
 	and	011000000b
 	ld	b,a
@@ -1018,7 +1021,7 @@ totri3:	push	af
 	xor	a
 	jr	totle2
 
-ksllef:	call	ksrle7	;key scale level links
+ksllef:	call	ksrle7	;key scale level left
 kslle3:	push	af
 	and	0111111b
 	ld	b,a
@@ -1035,7 +1038,7 @@ kslle2:	rrca
 	add	a,b
 	jp	ksrle2
 
-kslri:	call	ksrle7	;key scale level rechts
+kslri:	call	ksrle7	;key scale level right
 kslri3:	push	af
 	and	0111111b
 	ld	b,a
@@ -1049,7 +1052,7 @@ kslri3:	push	af
 	xor	a
 	jp	kslle2
 
-feelef:	call	ksrle8	;feedback links
+feelef:	call	ksrle8	;feedback left
 	push	af
 	and	01b
 	ld	b,a
@@ -1064,7 +1067,7 @@ feele2:	rlca
 	add	a,b
 	jp	ksrle2
 
-feeri:	call	ksrle8	;feedback rechts
+feeri:	call	ksrle8	;feedback right
 	push	af
 	and	011111110b
 	ld	b,a
@@ -1077,7 +1080,7 @@ feeri:	call	ksrle8	;feedback rechts
 	xor	a
 	jr	feele2
 
-conlef:	call	ksrle8	 ;connect links
+conlef:	call	ksrle8	 ;connect left
 	xor	1
 	jp	ksrle2
 
@@ -1119,8 +1122,8 @@ setens:	call	stppac
 	ld	a,(audi2)
 	ld	(audit),a
 	call	praudi
-sete2s:	ld	a,(audit)	;stel huidige own voice in op alle
-	or	a	;audio kanalen
+sete2s:	ld	a,(audit)	;set current own voice to all
+	or	a	;MSX-Audio channels
 	jp	nz,seten5
 	call	seten6
 	ld	b,9
@@ -1155,8 +1158,8 @@ seten4:	ld	a,(de)
 	djnz	seten3
 	ret
 
-seten5:	call	seten6	 ;stel huidige own voice in op alle
-	push	hl	 ;msx-music kanalen
+seten5:	call	seten6	 ;set current own voice to all
+	push	hl	 ;MSX-Music channels
 	ld	de,8
 	add	hl,de
 	ld	a,(hl)
@@ -1192,7 +1195,7 @@ setena:	ld	c,(hl)
 	djnz	setena
 	call	getint
 	xor	a
-	jp	setip2	;zet 9 kanalen op pac
+	jp	setip2	;set 9 channels of FMPAC
 
 seten7:	push	bc
 	push	af
@@ -1209,7 +1212,7 @@ seten7:	push	bc
 seten6:	ld	a,(ownn2)
 	or	a
 	jp	nz,setenb
-	ld	hl,ownvdt+16-25	 ;bepaal startadres
+	ld	hl,ownvdt+16-25	 ;determine start address
 	ld	a,(ownnr)
 	ld	b,a
 	ld	de,25
@@ -1258,7 +1261,7 @@ sstald:	db	30
 	dw	sstend
 	db	0
 
-sstend:	pop	af	;set start voice call weg
+sstend:	pop	af	;set start voice call away
 	ret
 
 sstrig:	ld	a,(xco)
@@ -1306,7 +1309,7 @@ sstsld:	db	30
 	dw	sstsle
 	db	0
 
-sstsle:	pop	af	;sstsel call weg
+sstsle:	pop	af	;sstsel call away
 	jp	wiscl9
 
 sssel:	ld	a,(xco)
@@ -1320,7 +1323,7 @@ sssel:	ld	a,(xco)
 	ld	a,(yco)
 	ld	(hl),a
 	call	prtstm
-	pop	af	;sstsel call weg
+	pop	af	;sstsel call away
 	jp	sstblk
 
 sssel2:	ld	a,(mmchn)
@@ -1331,7 +1334,7 @@ sssel2:	ld	a,(mmchn)
 	ld	a,(yco)
 	ld	(hl),a
 	call	prtstp
-	pop	af	;sstsel call weg
+	pop	af	;sstsel call away
 	jp	sstblk
 
 sstsup:	ld	a,(yco)
@@ -1352,7 +1355,7 @@ sstsdo:	ld	a,(yco)
 
 
 
-; **** keuzemenu msx audio/music ****
+; **** select menu of MSX-Audio/Music ****
 
 
 submen:	ld	hl,9*80+30
@@ -1375,7 +1378,7 @@ sublud:	db	30
 	dw	subend
 	db	0
 
-subend:	pop	af	;submenu call weg
+subend:	pop	af	;submenu call away
 	jp	wiscl3
 
 subup:	ld	a,(subbld)
@@ -1417,7 +1420,7 @@ selsub:	ld	a,(subbld)
 
 
 
-; ******* select voices fm-pac *******
+; ******* select voices of FMPAC *******
 
 
 
@@ -1459,7 +1462,7 @@ selvd2:	db	30
 	dw	selvpe
 	db	0
 
-selvpe:	pop	af	;fm-pac voc call weg
+selvpe:	pop	af	;FMPAC voc call away
 	jp	ressc3
 
 
@@ -1500,7 +1503,7 @@ movvpd:	db	30
 	dw	movvpe
 	db	0
 
-movvpe:	pop	af	;move fm-pac call weg
+movvpe:	pop	af	;move FMPAC call away
 	call	wiscl6
 	xor	a
 	ld	(vocbnk),a
@@ -1644,17 +1647,17 @@ movspl:	ld	a,(voccnt)
 	ld	d,16
 movspk:	xor	a
 	ld	(totsof),a
-	ld	b,16	;software instrument voor pac
+	ld	b,16	;software instrument for FMPAC
 	ld	hl,xpasti
 movsp7:	ld	a,(hl)
 	cp	d
-	call	z,movsp6	;is original 1 al bezet?
+	call	z,movsp6	;original 1 is already taken?
 	inc	hl
 	inc	hl
 	djnz	movsp7
 	ld	a,(totsof)
 	or	a
-	jp	z,movspb	;nee?
+	jp	z,movspb	;no?
 	cp	1
 	jr	nz,movsph
 	ld	hl,xpasti-2
@@ -1663,7 +1666,7 @@ movsp7:	ld	a,(hl)
 	ld	b,0
 	ld	c,a
 	add	hl,bc
-	ld	a,(hl)	;maar een keer op zelfde plaats?
+	ld	a,(hl)	;only once in the same place?
 	cp	d
 	jp	z,movspb
 
@@ -1675,7 +1678,7 @@ movsph:	ld	a,d
 	jp	movspk
 
 
-movspi:	ld	hl,mx6txt	;maximaal 6 toegestaan...
+movspi:	ld	hl,mx6txt	;maximum 6 allowed...
 	call	print
 	call	getkey
 	jp	clrlin
@@ -1756,13 +1759,13 @@ movspe:	inc	hl
 	ld	(vocbnk),a
 	call	prtvo2
 	call	getint
-	pop	af	;move fm-pac call weg
+	pop	af	;move FMPAC call away
 	ret
 
 movspd:	pop	hl
 	pop	hl
 	pop	hl
-	pop	af	;move fm-pac call weg
+	pop	af	;move FMPAC call away
 	ret
 
 
@@ -1805,7 +1808,7 @@ selvpr:	ld	hl,xpasti-1
 
 
 
-; **** select voices music module ****
+; **** select voices of Music Module ****
 
 selvmm:	call	savsc3
 	call	wiscol
@@ -1882,7 +1885,7 @@ movvmd:	db	30
 	dw	movvme
 	db	0
 
-movvme:	pop	af	;move module call weg
+movvme:	pop	af	;move Music Module call away
 	call	setins
 	call	wiscl6
 	xor	a
@@ -1989,7 +1992,7 @@ movsl3:	add	hl,de
 	call	prtvoc
 	call	getint
 	call	stpall
-	pop	af	;move call weg
+	pop	af	;move call away
 	ret
 
 
@@ -2045,7 +2048,7 @@ keybs2:	call	prtfkn
 	jp	setinp
 
 prtkbd:	ld	bc,41
-	call	srchig	;bepaal print hoogte
+	call	srchig	;determine print height
 prtkb3:	call	setwrt
 	ld	hl,nmsktx
 	ld	a,(keybdt)
@@ -2602,7 +2605,7 @@ ctrl:	ld	a,6
 
 
 
-; **** keyboard interrupt aan en uit ****
+; **** keyboard interrupt on and off ****
 
 setint:	di
 	xor	a
@@ -2644,7 +2647,7 @@ setin9:	ld	a,(xco)
 	rlca
 	rlca
 
-setip2:	ld	bc,0930h	 ;zet 9 kanalen aan op pac
+setip2:	ld	bc,0930h	 ;set 9 channels of FMPAC
 setip3:	call	pacout
 	inc	c
 	djnz	setip3
@@ -2676,15 +2679,15 @@ setip6:	ld	a,(hl)
 	call	pacout
 	inc	c
 	inc	hl
-	djnz	setip6	;eerste 3 bytes gelijk
+	djnz	setip6	;first 3 bytes equal
 	ld	a,(hl)
 	and	011000000b
-	ld	b,a	;geen total level
+	ld	b,a	;no total level
 	push	hl
 	ld	de,5
 	add	hl,de
 	ld	a,(hl)
-	srl	a	;feedback i.p.v. total level
+	srl	a	;feedback instead of total level
 	pop	hl
 	add	a,b
 	call	pacout
@@ -2696,7 +2699,7 @@ setip7:	ld	a,(hl)
 	call	pacout
 	inc	hl
 	inc	c
-	djnz	setip7	;laatste 4 bytes gelijk
+	djnz	setip7	;last 4 bytes equal
 	xor	a
 	jp	setip2
 
@@ -2809,7 +2812,7 @@ keyin4:	push	bc
 	ld	b,a
 	xor	c
 	ld	(bytdif),a
-	jr	z,keyin5	;bytes zijn gelijk
+	jr	z,keyin5	;bytes are equal
 	call	keychk
 keyin5:	inc	hl
 	inc	de
@@ -2874,7 +2877,7 @@ ad7933:	push	bc
 	ld	b,a
 	ld	a,(ad796e)
 	or	b
-	inc	a	;eventuele split mode
+	inc	a	;any split mode
 
 ad7948:	ld	(hl),a
 	inc	hl
@@ -2947,7 +2950,7 @@ ad79b5:	push	hl
 	ret
 
 keybm1:	ex	af,af'
-	call	ad79de	;music module
+	call	ad79de	;Music Module
 	ld	a,(ad798f)
 	ld	hl,mmrga2
 	ld	b,a
@@ -2982,7 +2985,7 @@ fknpl1:	add	hl,de
 	ret
 
 keybp1:	ex	af,af'
-	call	keybp2	 ;fm-pac
+	call	keybp2	 ;FMPAC
 	ld	a,(ad798f)
 	ld	hl,pargad
 	ld	b,a
@@ -3106,7 +3109,7 @@ ad7a4e:	ld	(hl),a
 	cp	1
 	jp	z,keybp5
 
-ad7a5e:	pop	bc	;music module
+ad7a5e:	pop	bc	;Music Module
 	ld	hl,ad7970
 	ld	a,(ad7990)
 	ld	b,000h
@@ -3130,7 +3133,7 @@ ad7a5e:	pop	bc	;music module
 	ld	(ad7982),a
 	jp	ad7a99
 
-keybp4:	pop	bc	;fm-pac
+keybp4:	pop	bc	;FMPAC
 	ld	hl,ad7970
 	ld	a,(ad7990)
 	ld	b,000h
@@ -3183,7 +3186,7 @@ ad7a99:	ld	c,(hl)
 	ret
 
 keybp5:	ex	af,af'
-	dec	a	;fm-pac
+	dec	a	;FMPAC
 	add	a,a
 	call	keybp2
 	ld	a,(ad7982)
@@ -3215,7 +3218,7 @@ ad7adb:	ld	a,(ad7991)
 	dec	a
 	ret
 
-ad7aff:	ld	a,(hl)	 ;music module
+ad7aff:	ld	a,(hl)	 ;Music Module
 	dec	a
 	add	a,a
 	call	ad79de
@@ -3234,7 +3237,7 @@ ad7aff:	ld	a,(hl)	 ;music module
 	ld	a,(de)
 	jp	mmout
 
-keybp3:	ld	a,(hl)	;fm-pac
+keybp3:	ld	a,(hl)	;FMPAC
 	dec	a
 	add	a,a
 	call	keybp2
@@ -3447,12 +3450,12 @@ lowtts:	db	36
 hitts:	db	96
 vol:	db	0
 toets:	db	0
-midcod:	db	0	;ingelezen midi code
-midco2:	db	0	;midi code die verwerkt wordt
+midcod:	db	0	;read midi code
+midco2:	db	0	;midi code being processed
 overfl:	db	0	;overflow error
 aantal:	db	0
 midco3:	db	0
-syscod:	db	0	;system command code is bezig
+syscod:	db	0	;system command code is in progress
 buftop:	db	000h
 bufbot:	db	000h
 
@@ -3486,17 +3489,17 @@ mdint1:	in	a,(c)         ;8253 timer ?
 facmid:	ld	bc,00203h
 	in	a,(c)
 	bit	1,a              ;and  002h
-	jp	z,lees           ;interupt van fmi
+	jp	z,lees           ;interupt from fmi
 	jp	inter1
 
 inmmid:	ld	bc,00504h
 inmid2:	in	a,(c)
 	bit	7,a
-	jp	nz,lees	;interupt van musmod
+	jp	nz,lees	;interupt from musmod
 	jp	inter1
 
 lees:	ld	c,b
-	in	a,(c)	;lees midi code
+	in	a,(c)	;read midi code
 
 inbuf:	ld	(midcod),a
 	ld	d,0fah
@@ -3524,7 +3527,7 @@ redmid:	ld	a,(bufbot)
 	ld	e,a
 	ld	a,(buftop)
 	cp	e
-	ret	z	;buffer is leeg
+	ret	z	;buffer is read
 	inc	a
 	cp	0f5h
 	jp	nz,setbu2
@@ -3540,10 +3543,10 @@ setmid:	and	0f0h
 	jr	z,system
 	ld	a,(syscod)
 	or	a
-	jr	nz,redmid	;van system common alles overslaan
+	jr	nz,redmid	;from system common skip all
 	ld	a,(midco2)
 	cp	080h
-	jp	nc,stuurc	 ;stuurcode
+	jp	nc,stuurc	 ;control code
 	ld	a,(aantal)
 	or	a
 	jp	nz,decant
@@ -3602,18 +3605,18 @@ settoe:	ld	a,(midco2)
 setvol:	ld	a,(midco2)
 	ld	(vol),a
 
-setmat:	ld	de,(vol)	;'e' = volume  'd' = toets nummer
+setmat:	ld	de,(vol)	;'e' = volume  'd' = key nummer
 	ld	hl,(lowtts)
 	inc	h
 	ld	a,d
 	cp	l
-	jp	c,redmid	;toetsnummer te laag
+	jp	c,redmid	;key number too low
 	cp	h
-	jp	nc,redmid	;toets nummer te hoog
+	jp	nc,redmid	;key number too high
 	sub	l
-	ld	hl,matrix	;rij nummer
+	ld	hl,matrix	;row number
 chkrij:	cp	8
-	jr	c,jstrij	;juiste matrixrij gevonden
+	jr	c,jstrij	;correct matrix row found
 	sub	8
 	inc	hl
 	jp	chkrij
@@ -3641,7 +3644,7 @@ rot2:	rlca
 
 stpall:	call	stpaud
 
-;*** stop alle 9 pac-kanalen ***
+;*** stop all 9 FMPAC channels ***
 
 stppac:	ld	hl,pargad
 	ld	b,18
@@ -3652,7 +3655,7 @@ stppc2:	ld	c,(hl)
 	djnz	stppc2
 	ret
 
-;*** stop alle 9 module kanalen ***
+;*** stop all 9 Music Module channels ***
 
 stpaud:	ld	hl,mmrga2
 	ld	b,18
@@ -3846,7 +3849,7 @@ midiof:	ld	bc,49
 	call	decrc
 	ld	a,(mdon)
 	or	a
-	ret	nz	;midi poort was niet gezet
+	ret	nz	;midi port was not set
 	ld	a,(midint)
 	or	a
 	jr	z,mmdoff
@@ -4005,10 +4008,10 @@ chkid2:	pop	af            ;restore slot address
 
 
 
-;*** decrunch en print in beeld ***
+;*** decrunch and print in picture ***
 
 decrc:
-drclus:	ld	a,(hl)	;lees data op hl
+drclus:	ld	a,(hl)	;read data on hl
 	cp	0ffh
 	call	z,linfed
 	cp	0fdh
@@ -4022,7 +4025,7 @@ drclus:	ld	a,(hl)	;lees data op hl
 	jr	drclus
 
 drc2:	inc	hl
-	ld	a,(hl)	;aantal *
+	ld	a,(hl)	;number *
 	ld	b,a
 	inc	hl
 	ld	a,(hl)
@@ -4054,7 +4057,7 @@ linfd2:	inc	hl
 	ld	a,(hl)
 	ret
 
-;*** bewaar scherm ***
+;*** save screen ***
 
 savsc3:	ld	de,09200h
 	jr	savscc
@@ -4071,7 +4074,7 @@ savscc:	ld	a,em2pag
 	ret
 
 
-;*** restore scherm ***
+;*** restore screen ***
 
 ressc3:	ld	hl,09200h
 	jr	resscc
@@ -4368,4 +4371,4 @@ jmpdat:	dw	voice
 
 einde:	end
 
-                                                                                    
+                                                                                    
