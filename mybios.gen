@@ -40,7 +40,8 @@ close	equ	16
 ; Macro definitions
 ;
 
-	if .not. dosprog
+;	if .not. dosprog
+	if dosprog = 0
 
 BIOS	macro @adres	;Macro for bios
 	call	@adres
@@ -111,7 +112,8 @@ SCREEN	macro @scrnr
 	call	05fh
 	endm
 
-	if	grpprog
+;	if	grpprog
+	if	grpprog = 1
 
 VDPREG	macro @reg,@data
 	ld	a,@data
@@ -130,4 +132,3 @@ LOCVDP	macro @yco,@xco
 	call	setwrt
 	endm
                 endif
-            

@@ -1,19 +1,21 @@
-*u+,q-
 ;
 ; English comments are translated by KUMO
 ;
+	org	04000h - 7
 	db	0feh
 	dw	start+04000h
 	dw	einde+04000h
 	dw	start+04000h
-	org	04000h
 
 
-prive	equ	1=0
-dosprog	equ	1=0
-grpprog	equ	1=1
+;prive	equ	1=0
+prive	equ	0
+;dosprog	equ	1=0
+dosprog	equ	0
+;grpprog	equ	1=1
+grpprog	equ	1
 
-	include mybios
+	include mybios.gen
 
 xpos	equ 08000h	;->in song only 200 long!
 xleng	equ xpos+200	;->last position
@@ -3880,6 +3882,3 @@ smpadd:	dw	00000h,003ffh	;1
 
 
 einde:	end
-
-
-          

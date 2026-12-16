@@ -1,13 +1,12 @@
-*q-,u+
 ;
 ; English comments are translated by KUMO
 ;
 
+	org	08000h -7
 	db 0feh
 	dw start
 	dw einde
 	dw start
-	org	08000h
 
 start:
 
@@ -150,5 +149,3 @@ xrever:	db 0,0,0,0,0,0,0,0,0
 xloop:	db 0ffh
 
 einde:	end
-
-                                                                                                                             

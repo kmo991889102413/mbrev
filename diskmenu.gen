@@ -1,4 +1,3 @@
-*u+,q-
 ;
 ; English comments are translated by KUMO
 ;
@@ -4483,7 +4482,3 @@ setwr2:	ld	a,(0007)
 	ret
 
 einde:	end
-
-
-
-                                                                                                               

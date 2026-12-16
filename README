@@ -1,27 +1,37 @@
-This is “Moonblaster Revival” project.
+“Moonblaster Revival” project
 
 About Moonblaster:
-Moonblaster is a famous "tracker" style music composer, originally develop by Moonsoft in 1993. It supports both of MSX-Audio/Philips Music Module(Y8950=OPL+ADPCM) and Panasonic FMPAC/MSX-Music(OPLL) as stereo sound. MIDI-in is supported with Music Module, MSX-MIDI(MSX turbo R) and FAC MIDI interface for only sampling play test purpose.
+
+Moonblaster is a famous "tracker" style music composer, originally developed by Moonsoft in 1993. It supports both of MSX-Audio/Philips Music Module(Y8950=OPL+ADPCM) and Panasonic FMPAC/MSX-Music(OPLL) as stereo sound. MIDI-in is supported with Music Module, MSX-MIDI(MSX turbo R) and FAC MIDI interface for only sampling play test purpose.
 Source codes are declared by original programmer Remco Schrijvers and published at MSX Resource Center(MRC) in 2012.
 
 About this repository:
 
+This is “Moonblaster Revival” project.
 Published source codes in this repository is edited from original to realize these goals below.
 
 Goals:
 
-*Rebuildable Moonblaster program source by adding files which lacked in the package provided in MRC
-*Translated comments in English
-*Change default assembler from GEN80 to PASMO
+*Rebuildable Moonblaster program source by adding files which lacked in the package provided in MRC[Finihsed in ver.0.1+]
+*Translated comments in English[Finihsed in ver.0.1+]
+*Change default assembler from GEN80 to PASMO[Finihsed in ver.0.2+]
 *Change key assigns like MS Windows and easy to start with
-*MSX-DOS(2)/NEXTOR bootable
+*MSX-DOS(2)/NEXTOR support
+
+Usage:
+
+Copy all files to same directory on your Windows PC. PASMO Z80 assembler must be installed.
+Then run MAKEFILE.BAT.
+
+Re-built Moonblaster runs from AUTOEXEC.BAS on your MSX (real one or emulators).
+***Version 0.2 is not changed yet about DISK support, so big storage supported with Nextor is not recommend. Run it on floppy disk.***
 
 License:
 
 These sentences are from original readme.txt by original author(Remco).
-I(KUMO) apply same rules as original.
+I(KUMO) apply same rules as original (but you can send me messages or questions.).
 
-----sitation start----
+----Citation start----
 rules apply to the use of this package:
 
 1) First of all, the standard disclaimer. I don't take any responsibility for
@@ -34,11 +44,41 @@ program or extend MoonBlaster with these sources.
 3) I will NOT answer any questions related to the contents of this package. So
 NEVER bother me with programming questions why I put such-and-such a routine
 in the program or other annoying quesions. This package contains everything you
-need so if you don't understand it: Study hard and become a better programmer...----sitation end----
+need so if you don't understand it: Study hard and become a better programmer...
+----Citation end----
+
+Release-notes:
+
+0.1 "Pre-release1: GEN80 Build Ready Version for ORIGINAL MOONBLASTER" 7/12/2020
+  *Added files which lacked in the package provided in MRC
+    *Made post from NYYRIKKI' at MRC as MKDECDAT.BAS and DECDAT.COM
+    https://msx.org/forum/development/msx-development/how-compile-moonblaster-14
+    *Converted NYRIKKI's Basic program as Z80 assemble source in DECDAT.GEN
+    *Edited MYBIOS.GEN according to NYYRIKKI's post
+    *Set SNGPAG and EM1PAG to same numbers as other files in SNGDECR.GEN
+    *Added MAKEFILE.BAT **batch to assemble** with GEN80. It is not real makefile formated one
+    *Added README(this file)
+    *Translated comments from original Dutch to English in almost of all files.
+
+0.2 "Pre-release1: PASMO Build Ready Version for ORIGINAL MOONBLASTER" 17/12/2020
+  *Changed from GEN80 style to PASMO style in all files.
+    *First line options for GEN80 are removed.
+    *Moved ORG to the first to avoid to start with 0000h and set 7 bytes forward(BLOAD headers) by start byte.
+    *File extentions are added for INCLUDE.
+    *Syntax of definition of variables (dosprog, grpprog) adopted for PASMO style.
+    *Calculation inside operand avoided to escape incorrect result.
+   	EX:
+   	Before:	ld	hl,-16-1
+		;->GEN80 0FFEFH
+		;->PASMO 0FFF1H
+   
+	After:	ld	hl,-17
+		;->PASMO 0FFEFH
+  *Added MBFNT.GEN file to generate MB.FNT
+  *Updated README(this file)
 
 Contact:
 
 S. KUMO.
 twitter:@kumokosi
 github:kumokosi
-

@@ -236,5 +236,3 @@ hwvdat:	db "Violin          ",1,0
 	db "Electric Guitar ",15,0
 
 einde:	end
-
-             

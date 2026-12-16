@@ -106,5 +106,3 @@ wrtbyte:	ex	af,af'
 	out	(0feh),a
 	inc	de
                 ret
-
-                                                                                                                 

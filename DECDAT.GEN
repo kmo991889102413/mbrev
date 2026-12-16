@@ -1,4 +1,3 @@
-*q-,u+
 ; make DECDAT.COM
 ; converted from BASIC program at
 ; https://www.msx.org/forum/development/msx-development/how-compile-moonblaster-14
@@ -39,4 +38,3 @@
 
 	db 01Ah
 
-

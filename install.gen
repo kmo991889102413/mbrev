@@ -1,13 +1,12 @@
-*U+,Q-
 ;
 ; English comments are translated by KUMO
 ;
 
+	org	0d900h - 7
 	db	0feh
 	dw	begin
 	dw	einde
 	dw	start
-	org	0d900h
 
 SNGPAG	EQU	1
 EDTPAG	EQU	2
@@ -54,7 +53,7 @@ subs3:	PUSH	AF
 LSTBNK: DB	0
 LSTBNK2:DB	0
 LSTBNK3:DB	0
-start:
+start
 	CALL	SRCFMP
 	CALL	STPDRV
 	LD	A,EDTPAG
@@ -147,5 +146,3 @@ FMTEXT: DEFB	"OPLL"
 FMSLOT: DEFB	0
 
 einde:	end
-
-                                                                                                  

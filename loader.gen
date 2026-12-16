@@ -1,12 +1,11 @@
-*q-,u+
 ;
 ; English comments are translated by KUMO
 ;
+	org	0e000h - 7
 	db	0feh
 	dw	start
 	dw	einde
 	dw	start
-	org	0e000h
 
 sngpag	equ	1
 edtpag	equ	2
@@ -62,10 +61,12 @@ subs3	equ	0d928h
 decdat          equ   0c000h
 
 
-dosprog	equ	1=0
-grpprog	equ	1=0
+;dosprog	equ	1=0
+dosprog	equ	0
+;grpprog	equ	1=0
+grpprog	equ	0
 
-	include mybios
+	include mybios.gen
 
 start:
 
@@ -204,7 +205,3 @@ fil8:	db	"DECDAT  COM"
 
 
 einde:	end
-
-
-
-                                                          

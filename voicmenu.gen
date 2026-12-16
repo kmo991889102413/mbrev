@@ -1,4 +1,3 @@
-*u+,q-
 ;
 ; English comments are translated by KUMO
 ;
@@ -4370,5 +4369,3 @@ stvrm:	dw	0
 jmpdat:	dw	voice
 
 einde:	end
-
-                                                                                    
