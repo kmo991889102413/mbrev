@@ -92,9 +92,9 @@ mainl:
 
 	IF	PRIVE = 1
 
-	ld	b,44		;number of choices
+	ld	b,46		;number of choices
 	ELSE
-	ld	b,42
+	ld	b,44
 	ENDIF
 
 	ld	ix,maindt
@@ -119,9 +119,9 @@ main2:	call	main2l
 main2l:	call	getkey
 
 	IF	PRIVE = 1
-	ld	b,40		;number of choices
+	ld	b,42		;number of choices
 	ELSE
-	ld	b,38
+	ld	b,40
 	ENDIF
 
 	ld	ix,maind2
@@ -1007,9 +1007,7 @@ blkch9:	scf
 
 ;*** cursor right ***
 
-curri:	call	tabtoets
-	jp	z,posri
-	call	ctrl
+curri:	call	ctrl
 	jp	z,patri
 	call	shift
 	jp	z,lenri
@@ -1028,9 +1026,7 @@ curri2:	ld	(0f3ddh),a
 
 ;*** cursor left ***
 
-curlef:	call	tabtoets
-	jp	z,poslef
-	call	ctrl
+curlef:	call	ctrl
 	jp	z,patlef
 	call	shift
 	jp	z,lenlef
@@ -1049,9 +1045,7 @@ curle2:	ld	(0f3ddh),a
 
 ;*** cursor up ***
 
-curup:	call	tabtoets
-	jp	z,posup
-	call	ctrl
+curup:	call	ctrl
 	jp	z,patup
 	call	shift
 	jp	z,lenup
@@ -1070,9 +1064,7 @@ curup2:	ld	(0f3dch),a
 ;*** cursor down ***
 
 curmakpts:	call	makpts
-curdow:	call	tabtoets
-	jp	z,posdow
-	call	ctrl
+curdow:	call	ctrl
 	jp	z,patdow
 	call	shift
 	jp	z,lendow
@@ -1092,14 +1084,6 @@ curdo2:	ld	(0f3dch),a
 
 curtab:	call	tabtoets
 	jp	nz,info
-	call	clef
-	jp	z,poslef
-	call	cri
-	jp	z,posri
-	call	cup
-	jp	z,posup
-	call	cdow
-	jp	z,posdow
 	ret
 
 ; *** pattern forward ***
@@ -1195,31 +1179,6 @@ poslef:	ld	a,(pos)
 	ld	(pos),a
 posle2:	call	prtpos
 	jp	pospat
-
-; *** 4 positions forward ***
-
-posup:	ld	a,(pos)
-	cp	195
-	call	nc,maxpos
-	add	a,4
-	ld	(pos),a
-	call	prtpos
-	jp	pospat
-maxpos:	ld	a,195
-	ret
-
-; *** 4 positions back ***
-
-posdow:	ld	a,(pos)
-	cp	4
-	call	c,minpos
-	sub	4
-	ld	(pos),a
-	call	prtpos
-	jp	pospat
-minpos:	ld	a,4
-	ret
-
 
 ; *** insert position ***
 
@@ -1438,9 +1397,7 @@ clrlin:	push	hl
 
 ; *** input no event ***
 
-inpemp:	call	tabtoets
-	jp	z,delpos
-	call	ctrl
+inpemp:	call	ctrl
 	jp	z,clrpat
 	call	shift
 	jp	z,clrchn
@@ -5023,10 +4980,7 @@ sweql:	push	hl
 
 ;***** ramdisk load/save *****
 
-ramdsk:	call	tabtoets
-	jp	z,inspos	;insert position
-
-	push	hl
+ramdsk:	push	hl
 	call	clrlin
 	ld	hl,ramtxt
 	call	printt
@@ -7163,6 +7117,8 @@ maindt:	MENU	RETURN,lasinp	;return
 	MENU	CL,curlef	;cursor left
 	MENU	CU,curup	;cursor up
 	MENU	CD,curdow	;cursor down
+	MENU	"/",poslef	;position back
+	MENU	92,posri	;backslash: position forward
 	MENU	TAB,curtab	;tab key
 	MENU	24,chip	;chip veranderen
 	MENU	HOME,mbhome	;to position 0
